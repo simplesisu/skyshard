@@ -93,11 +93,22 @@
    "tok_s": 275.2,
    "peak_tok_s": 562.0,
    "acceptance_length": 2.9
+  },
+  {
+   "id": "09",
+   "name": "islands",
+   "tokens": 51475,
+   "prompt_tokens": 1826392,
+   "seconds": 252,
+   "decode_seconds": 213.0,
+   "tok_s": 241.7,
+   "peak_tok_s": 488.3,
+   "acceptance_length": 2.69
   }
  ],
- "total_tokens": 178005,
- "prompt_tokens": 7901516,
- "wall_seconds": 2040,
- "mean_tok_s": 266.4,
+ "total_tokens": 229480,
+ "prompt_tokens": 9727908,
+ "wall_seconds": 2292,
+ "mean_tok_s": 260.4,
  "peak_tok_s": 922.9
 }

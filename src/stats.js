@@ -11,11 +11,9 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const ACCENT = '#5ee8e0';
 
 const CSS = `
-#stats .stats-inner {
-  position: relative; max-width: 880px; margin: 0 auto; padding: 26px 30px 34px;
-  background: rgba(10, 14, 30, 0.88); border: 1px solid rgba(94, 232, 224, 0.4);
-  border-radius: 14px; box-shadow: 0 0 40px rgba(94, 232, 224, 0.18);
-}
+/* #stats itself is the centred panel box (position, size, chrome and the
+   vertical scroll live in hud.js); this inner div only pads the content. */
+#stats .stats-inner { position: relative; padding: 26px 30px 34px; }
 #stats .stats-close {
   position: absolute; top: 12px; right: 14px; cursor: pointer;
   font: 600 14px system-ui, sans-serif; color: #eaf2ff;
@@ -48,6 +46,9 @@ const CSS = `
 #stats .bignum .label { margin-top: 2px; font: 600 11px system-ui, sans-serif; color: #9fb0d0; }
 #stats .stats-chart { margin: 0 0 18px; overflow-x: auto; }
 #stats .stats-chart svg { display: block; }
+/* The table scrolls horizontally inside its wrapper on narrow screens
+   (contract 10) so the panel never widens the page. */
+#stats .stats-table-wrap { overflow-x: auto; }
 #stats table { width: 100%; }
 #stats th { color: #cfe0ff; background: rgba(16, 22, 44, 0.9); }
 #stats td.num { text-align: right; font-family: ui-monospace, monospace; }
@@ -148,7 +149,8 @@ function renderStats(container, data) {
   const chartWrap = node('div', 'stats-chart', container);
   barChart(chartWrap, data.contracts);
 
-  const table = node('table', null, container);
+  const tableWrap = node('div', 'stats-table-wrap', container);
+  const table = node('table', null, tableWrap);
   table.id = 'stats-table';
   const thead = node('thead', null, table);
   const headRow = node('tr', null, thead);

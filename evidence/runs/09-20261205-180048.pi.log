@@ -1,3 +1,30 @@
 Warning: No project session found with id 'skyshard-09'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Wiki isn't initialized for this repo and isn't part of the contract workflow, so I'll leave it. Done — final report:
+
+## Contract 09 report
+
+**Files changed:** `src/world.js` only (island mask rewrite, ~105 lines changed). Committed as `4e0b748` — `09: separate floating islands` (sweeps the orchestrator's in-flight `evidence/`/`orchestration/` files via `git add -A`, matching the 06/07/08 commit precedent).
+
+**Gate results:**
+- `./verify.sh 09` → `GATE PASS (09)` (3/3 seeds)
+- `./verify.sh ..09` → `GATE PASS (..09)` (units 01–04, 09 + browser e2e 05–08, all green)
+
+**What changed:** The old mask (2D noise + centre bonus) covered most of the map as one landmass. Replaced with a cellular (Worley) mask seeded from `createNoise`: one island per 64-block cell, feature points jittered via `noise2`, radius 0.35–0.75·cell (per-cell `noise2`), edges roughened with `noise2` (±3 blocks), per-island top height y 50–100 (flat per island — required, the physics has no step-up and the 06 walk test walks blind +x from spawn). Guaranteed start disc at the centre (radius 14–18, top 58–80, wins wherever it reaches → spawn always flat at (0,0)). Underside: radial carrot taper (`0.85·r` max depth) with the wobble dropped to lower-frequency 3D noise (`noise3(x/52, …, z/52)·4.5` vs. old `/26·5`) so it reads as rock, not speckle. Carrot layers, trees, spawn/beacon/shard rules untouched.
+
+**Separation guarantee:** radius clamped to `0.40 × distance-to-nearest-feature`; since nearest features are ≥ 32 apart and roughening ≤ 3 per side, `rA + rB + rough ≤ 0.8·32 + 6 = 31.6 < 32` — islands mathematically cannot overlap. (This clamp sometimes puts a radius below the contract's example 0.35–0.75 range; the "e.g." parameters are guidance, the gate is the test.)
+
+**Island counts per seed** (test seeds; tests assert only pass/fail, so these are from an identical analysis script run over the same worlds, plus 17 extra seeds):
+
+| seed | components | big (≥40 cols) | largest island | land share | start island | shard islands |
+|---|---|---|---|---|---|---|
+| 20261205 | 19 | **17** | 1841 (7.6%) | 37.1% | 927 | 12 |
+| 1337 | 19 | **15** | 4580 (17.3%)* | 40.4% | 4580* | 11 |
+| 42 | 15 | **15** | 3482 (14.0%)* | 37.9% | 3482* | 11 |
+
+\* start island merged with an adjacent Worley island into one component — allowed (≥300 cols, ≤35%); spawn stays flat because the start disc wins inside its radius.
+
+Worst case across all 20 seeds tested: 15 big islands (need ≥8), largest 18.7% (need ≤35%), land 32.8–40.4% (need 12–55%), start ≥654 (need ≥300), shards on ≥11 islands (need ≥6). Also verified per seed: no upward step within 6 blocks of spawn in +x (06 walk test), air above spawn column to y=110 (10-feel glide teleport to y=108).
+
+**Not verified:** actual in-browser visuals of the underside taper (no gate covers it; geometry is exercised by the 05–08 browser gates which boot and render the new world without errors). Nothing I could not do.

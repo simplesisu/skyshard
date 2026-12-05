@@ -122,6 +122,42 @@ export function createScene3D(THREE, world, container) {
     (container.clientWidth || window.innerWidth) / (container.clientHeight || window.innerHeight),
     0.1, 3000);
   camera.rotation.order = 'YXZ';
+  scene.add(camera);   // so camera-attached objects (glide wings) render
+
+  // Glide wings (contract 10): two thin translucent quads hugging the left
+  // and right screen edges, children of the camera so they stick to the
+  // view. Positioned every frame by setGlideWings() from the live FOV and
+  // aspect; invisible until the glide amount rises above ~0.
+  const wingMat = new THREE.MeshBasicMaterial({
+    color: 0xcfeef2, transparent: true, opacity: 0, depthWrite: false,
+    side: THREE.DoubleSide, fog: false,
+  });
+  const wingGeo = new THREE.PlaneGeometry(0.11, 1);
+  const wings = [];
+  for (let i = 0; i < 2; i++) {
+    const w = new THREE.Mesh(wingGeo, wingMat);
+    w.visible = false;
+    w.renderOrder = 6;
+    camera.add(w);
+    wings.push(w);
+  }
+
+  // amount in 0..1: fade the wings in and park them at the screen edges.
+  function setGlideWings(amount) {
+    const a = clamp01(amount);
+    wingMat.opacity = 0.4 * a;
+    const show = a > 0.02;
+    for (const w of wings) w.visible = show;
+    if (!show) return;
+    const d = 0.9;                                    // distance in front
+    const hh = Math.tan((camera.fov * Math.PI) / 360) * d;   // half-height
+    const hw = hh * camera.aspect;                    // half-width
+    wings[0].position.set(-(hw - 0.06), 0, -d);
+    wings[1].position.set(hw - 0.06, 0, -d);
+    const s = hh * 2.4;                               // taller than the view
+    wings[0].scale.set(1, s, 1);
+    wings[1].scale.set(1, s, 1);
+  }
 
   function onResize() {
     const w = window.innerWidth, h = window.innerHeight;
@@ -337,9 +373,9 @@ export function createScene3D(THREE, world, container) {
     }
   }
 
-  function setCamera(body, yaw, pitch) {
+  function setCamera(body, yaw, pitch, roll = 0) {
     camera.position.set(body.x, body.y + 1.6, body.z);
-    camera.rotation.set(pitch, yaw, 0);
+    camera.rotation.set(pitch, yaw, roll);   // YXZ order: roll is the view axis
   }
 
   function render() {
@@ -350,7 +386,7 @@ export function createScene3D(THREE, world, container) {
   return {
     renderer, scene, camera,
     meshAllChunks, rebuildDirty,
-    setDayNight, updateEffects, setCamera, render, lightBeacon,
+    setDayNight, updateEffects, setCamera, setGlideWings, render, lightBeacon,
     get chunkCount() { return chunkMeshes.size; },
   };
 }

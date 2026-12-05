@@ -20,12 +20,12 @@ const CSS = `
   pointer-events: none;   /* the canvas underneath stays clickable; buttons opt back in */
 }
 #title h1 {
-  margin: 0; font-size: 60px; letter-spacing: 14px; color: #fff;
-  text-shadow: 0 0 28px ${ACCENT}, 0 2px 4px #000;
+  margin: 0; font-size: clamp(28px, 11vw, 60px); letter-spacing: clamp(3px, 2.2vw, 14px);
+  color: #fff; text-shadow: 0 0 28px ${ACCENT}, 0 2px 4px #000;
 }
-#title .tagline { margin: 0; color: #cdd6ea; font-size: 17px; max-width: 560px; line-height: 1.5; }
+#title .tagline { margin: 0; color: #cdd6ea; font-size: 17px; max-width: min(560px, calc(100vw - 32px)); line-height: 1.5; }
 #title .controls {
-  margin: 4px 0 0; padding: 12px 18px; max-width: 520px;
+  margin: 4px 0 0; padding: 12px 18px; max-width: min(520px, calc(100vw - 32px));
   background: rgba(10, 14, 28, 0.72); border: 1px solid rgba(94, 232, 224, 0.25);
   border-radius: 10px; color: #b9c4dd; font-size: 13px; line-height: 1.8; text-align: left;
 }
@@ -56,6 +56,11 @@ const CSS = `
 }
 #crosshair::before { left: 8px; top: 0; width: 2px; height: 18px; }
 #crosshair::after { left: 0; top: 8px; width: 18px; height: 2px; }
+/* Aiming at a shard: the crosshair turns shard cyan (contract 10). */
+#crosshair.shard::before, #crosshair.shard::after {
+  background: ${ACCENT};
+  box-shadow: 0 0 7px rgba(94, 232, 224, 0.9);
+}
 #fps {
   position: absolute; top: 8px; left: 10px;
   font: 12px ui-monospace, monospace; color: #cfe0ff; opacity: 0.85;
@@ -128,7 +133,7 @@ const CSS = `
 }
 #win.show { display: flex; }
 #win .panel {
-  text-align: center; padding: 34px 48px;
+  text-align: center; padding: 34px 48px; max-width: calc(100vw - 24px); box-sizing: border-box;
   background: rgba(10, 14, 30, 0.88); border: 1px solid rgba(94, 232, 224, 0.4);
   border-radius: 14px; box-shadow: 0 0 40px rgba(94, 232, 224, 0.18);
 }
@@ -138,10 +143,19 @@ const CSS = `
 }
 #win .winstats { margin: 0 0 20px; color: #c6d2ea; font-size: 15px; line-height: 1.9; }
 #win .winstats b { color: var(--skyshard-accent); font-weight: 600; }
-/* Stats panel (content comes from contract 08) --------------------------- */
+/* Stats panel (content comes from contract 08). It is its own centred box:
+   capped at calc(100vh - 32px) tall, at most min(900px, 100vw - 24px) wide,
+   and it scrolls inside itself so the page never does (contract 10). */
 #stats {
-  position: fixed; inset: 0; z-index: 30; display: none; overflow: auto;
-  background: rgba(6, 8, 18, 0.92); padding: 32px;
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  z-index: 30; display: none;
+  width: min(900px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: rgba(10, 14, 30, 0.92);
+  border: 1px solid rgba(94, 232, 224, 0.4);
+  border-radius: 14px;
+  box-shadow: 0 0 40px rgba(94, 232, 224, 0.18);
 }
 #stats.show { display: block; }
 #stats table { border-collapse: collapse; color: #dfe6f5; font: 13px system-ui, sans-serif; }
@@ -190,7 +204,7 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
 
   // HUD ----------------------------------------------------------------------
   const hud = el('div', 'hud', null, document.body);
-  el('div', 'crosshair', null, hud);
+  const crosshairEl = el('div', 'crosshair', null, hud);
   const fpsEl = el('div', 'fps', null, hud, '0 fps');
 
   // Hotbar: exactly five slots, one per hotbar block id.
@@ -245,6 +259,7 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
 
   let lastFpsText = '';
   let lastAngle = null;
+  let shardAim = false;
 
   return {
     titleEl: title,
@@ -269,6 +284,13 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
     },
     setSelected(id) {
       for (const s of slots) s.slot.classList.toggle('selected', s.id === id);
+    },
+    // The crosshair turns cyan while the player aims at a shard block.
+    setShardAim(on) {
+      if (on !== shardAim) {
+        shardAim = on;
+        crosshairEl.classList.toggle('shard', on);
+      }
     },
     // angleDeg: clockwise rotation of the arrow (0 = straight ahead).
     // mode: 'shard' or 'beacon'.

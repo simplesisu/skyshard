@@ -3,13 +3,15 @@
 
 import * as THREE from 'three';
 import { World } from './world.js';
-import { AIR, DIRT, STONE, PLANK, SAND, LEAF, SHARD, isSolid } from './blocks.js';
+import { AIR, DIRT, STONE, PLANK, SAND, LEAF, SHARD, BLOCKS, isSolid } from './blocks.js';
 import { PLAYER, step } from './physics.js';
 import { raycast } from './raycast.js';
 import { createScene3D, DAY_SECONDS } from './render.js';
 import { createHUD } from './hud.js';
 import { initStats } from './stats.js';
 import { createInput } from './input.js';
+import { createParticles } from './fx.js';
+import { createSfx } from './sfx.js';
 
 const SEED = 20261205;
 const HOTBAR = [DIRT, STONE, PLANK, SAND, LEAF];   // slots 1-5
@@ -18,6 +20,9 @@ const WALK_SPEED = 5.5;
 const JUMP_SPEED = 9;
 const REACH = 6;
 const PITCH_LIMIT = (89 * Math.PI) / 180;   // +-89 deg clamp
+const BASE_FOV = 75;
+const GLIDE_FOV = 88;      // FOV eases up while gliding (contract 10)
+const ROLL_MAX = 0.035;    // rad of camera roll at full strafe
 
 // --- world + player ---------------------------------------------------------
 
@@ -32,10 +37,18 @@ let yaw = 0, pitch = 0;
 let gameTime = 0.3;                 // 0..1, starts in the morning
 let elapsed = 0;
 
+// --- feel state (contract 10) -------------------------------------------------
+let glideW = 0;                     // eased 0..1 glide amount (FOV, wings)
+let roll = 0;                       // eased camera roll from strafe
+let strafeInput = 0;                // last raw strafe input (-1..1)
+let lastAutoGlide = false;          // our own glide signal from last frame
+
 // --- boot ---------------------------------------------------------------------
 
 const view = createScene3D(THREE, world, document.getElementById('app'));
 const input = createInput(view.renderer.domElement);
+const fx = createParticles(THREE, view.scene);
+const sfx = createSfx();
 
 // --- hotbar selection ---------------------------------------------------------
 
@@ -47,8 +60,13 @@ function selectSlot(i) {
 
 const hud = createHUD({
   hotbar: HOTBAR,
-  onPlay: () => input.lockPointer(),
+  onPlay: () => { input.lockPointer(); sfx.unlock(); },
 });
+
+// Any first user gesture may start the audio context (the Play button is
+// the usual one; this covers clicks and keys that happen before it).
+window.addEventListener('pointerdown', () => sfx.unlock(), { once: true });
+window.addEventListener('keydown', () => sfx.unlock(), { once: true });
 
 // "How this was built" panel: loads evidence/stats.json at boot so the
 // content is ready before the player opens it (contract 08).
@@ -68,12 +86,17 @@ const game = {
   fps: 0,
   world,
   player: body,
+  camera: view.camera,
   inventory: { [PLANK]: 16 },   // the player starts with 16 planks
   selected: DIRT,
   shardsCollected: 0,
   shardsSocketed: 0,
   won: false,
   chunkMeshes: 0,
+
+  // Live particle count (mining bursts) and effects played so far.
+  get particles() { return fx.count; },
+  get sfx() { return sfx.count; },
 
   teleport(x, y, z) {
     body.x = x; body.y = y; body.z = z;
@@ -92,6 +115,8 @@ const game = {
     if (!hit) return null;
     const id = world.getBlock(hit.x, hit.y, hit.z);
     world.setBlock(hit.x, hit.y, hit.z, AIR);
+    fx.burst(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, BLOCKS[id].color);
+    sfx.play(id === SHARD ? 'shard' : 'mine');
     if (id === SHARD) game.shardsCollected++;
     else game.inventory[id] = (game.inventory[id] || 0) + 1;
     minedCount++;
@@ -115,6 +140,7 @@ const game = {
     world.setBlock(px, py, pz, id);
     game.inventory[id]--;
     placedCount++;
+    sfx.play('place');
     hud.setInventory(game.inventory);
     return { x: px, y: py, z: pz };
   },
@@ -125,6 +151,7 @@ const game = {
     if (d > 4 || game.shardsCollected <= 0) return false;
     game.shardsSocketed += game.shardsCollected;
     game.shardsCollected = 0;
+    sfx.play('socket');
     hud.setCounts(game.shardsCollected, game.shardsSocketed);
     if (game.shardsSocketed >= 12 && !game.won) {
       game.won = true;
@@ -189,6 +216,7 @@ function applyMovement() {
   if (input.isDown('KeyS')) f -= 1;
   if (input.isDown('KeyD')) r += 1;
   if (input.isDown('KeyA')) r -= 1;
+  strafeInput = r;   // drives the slight camera roll while strafing
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   let dx = -sin * f + cos * r;
   let dz = -cos * f - sin * r;
@@ -196,9 +224,16 @@ function applyMovement() {
   if (len > 1) { dx /= len; dz /= len; }
   body.vx = dx * WALK_SPEED;
   body.vz = dz * WALK_SPEED;
-  if (input.isDown('Space') && body.onGround) body.vy = JUMP_SPEED;
-  // Holding Space while falling glides (physics caps the fall speed).
-  body.gliding = !body.onGround && input.isDown('Space') && body.vy < 0;
+  if (input.isDown('Space') && body.onGround) {
+    body.vy = JUMP_SPEED;
+    sfx.play('jump');
+  }
+  // Holding Space while falling glides (physics caps the fall speed). The
+  // glide signal is only written when it changes on our side, so external
+  // code (tests) that forces body.gliding directly is not clobbered.
+  const autoGlide = !body.onGround && input.isDown('Space') && body.vy < 0;
+  if (autoGlide || lastAutoGlide) body.gliding = autoGlide;
+  lastAutoGlide = autoGlide;
 }
 
 let last = performance.now();
@@ -240,14 +275,25 @@ function frame(now) {
   step(body, dt, isSolidAt);
   if (body.y < 0) game.teleport(world.spawn.x, world.spawn.y, world.spawn.z);  // fell off
 
-  // Highlight the block under the crosshair.
+  // Glide wind: filtered noise, volume by speed (contract 10).
+  sfx.windLevel(body.gliding
+    ? Math.min(1, Math.hypot(body.vx, body.vy, body.vz) / 9)
+    : 0);
+
+  // Highlight the block under the crosshair; it pulses softly, and the
+  // crosshair turns cyan when the aim is on a shard.
   const target = raycast(eyePos(), viewDir(), REACH, isSolidAt);
   if (target) {
     highlight.position.set(target.x + 0.5, target.y + 0.5, target.z + 0.5);
     highlight.visible = true;
+    highlight.material.opacity = 0.5 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * 4.5));
   } else {
     highlight.visible = false;
   }
+  hud.setShardAim(!!target && world.getBlock(target.x, target.y, target.z) === SHARD);
+
+  // Particle bursts advance with gravity and expire.
+  fx.update(dt);
 
   // Compass: point at the nearest shard still in the world; when none are
   // left, point at the beacon instead.
@@ -259,7 +305,18 @@ function frame(now) {
   // Rebuild meshes of chunks changed since the last clear.
   view.rebuildDirty();
 
-  view.setCamera(body, yaw, pitch);
+  // Glide feel: FOV eases 75 -> 88 while gliding and back when not; a
+  // slight camera roll leans into strafe; wing quads fade in at the edges.
+  glideW += ((body.gliding ? 1 : 0) - glideW) * Math.min(1, dt * 5);
+  const fovTarget = BASE_FOV + (GLIDE_FOV - BASE_FOV) * glideW;
+  if (Math.abs(view.camera.fov - fovTarget) > 0.005) {
+    view.camera.fov = fovTarget;
+    view.camera.updateProjectionMatrix();
+  }
+  const rollTarget = strafeInput * ROLL_MAX;
+  roll += (rollTarget - roll) * Math.min(1, dt * 7);
+  view.setCamera(body, yaw, pitch, roll);
+  view.setGlideWings(glideW);
   view.setDayNight(gameTime);
   view.updateEffects(elapsed);
   view.render();
@@ -274,10 +331,10 @@ function bearingDeg(tx, tz) {
   const dx = tx - body.x, dz = tz - body.z;
   const len = Math.hypot(dx, dz);
   if (len < 1e-6) return 0;
-  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);        // camera forward
+  const fcX = -Math.sin(yaw), fcZ = -Math.cos(yaw);      // camera forward
   const rx = Math.cos(yaw), rz = -Math.sin(yaw);         // camera right
   const tX = dx / len, tZ = dz / len;
-  return Math.atan2(tX * rx + tZ * rz, tX * fx + tZ * fz) * 180 / Math.PI;
+  return Math.atan2(tX * rx + tZ * rz, tX * fcX + tZ * fcZ) * 180 / Math.PI;
 }
 
 function updateCompass() {
