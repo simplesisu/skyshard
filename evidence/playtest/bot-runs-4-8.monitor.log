@@ -1,0 +1,86 @@
+18:34:27 [bot] islands 17, edges 137, updrafts 16
+18:34:30 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 47.2, model arrival y 43.7
+18:35:34 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 74.0, dist 70.7, model arrival y 28.6
+18:36:17 [bot]   arrived at y 43.3 (needed >= 64)
+18:36:17 [bot]   updraft did not lift; replanning (try 2)
+18:36:21 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.9, model arrival y 43.9
+18:37:24 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 74.0, dist 70.7, model arrival y 28.6
+18:38:07 [bot]   arrived at y 41.5 (needed >= 64)
+18:38:07 [bot]   updraft did not lift; replanning (try 3)
+18:38:12 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.9, model arrival y 43.9
+18:38:34 [bot] islands 17, edges 137, updrafts 16
+18:38:34 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:38:37 [bot]   leg toUpdraft at -13.6,74.0,8.9 isl 9 -> updraft
+18:38:37 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 47.2, model arrival y 43.7
+18:39:00 [bot]   leg glide at -53.4,106.8,30.6 isl -1 -> -45.5,35.5,97.0 isl 12
+18:39:05 [bot]   leg walk at -46.7,97.0,34.8 isl 12 -> -46.5,29.5,97.0 isl 12
+18:39:42 [bot]   leg toUpdraft at 0.0,74.0,0.0 isl 9 -> updraft
+18:39:42 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 74.0, dist 70.7, model arrival y 28.6
+18:40:25 [bot]   arrived at y 43.4 (needed >= 64)
+18:40:25 [bot]   updraft did not lift; replanning (try 2)
+18:40:27 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:40:30 [bot]   leg toUpdraft at -13.8,74.0,9.0 isl 9 -> updraft
+18:40:30 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.9, model arrival y 43.9
+18:40:53 [bot]   leg glide at -53.5,106.4,30.7 isl -1 -> -45.5,35.5,97.0 isl 12
+18:40:59 [bot]   leg walk at -46.4,97.0,34.9 isl 12 -> -46.5,29.5,97.0 isl 12
+18:41:29 [bot] islands 17, edges 137, updrafts 16
+18:41:29 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:41:32 [bot]   leg toUpdraft at 0.0,74.0,0.0 isl 9 -> updraft
+18:41:32 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 74.0, dist 70.7, model arrival y 28.6
+18:41:32 [bot]   leg toUpdraft at -13.9,74.0,9.1 isl 9 -> updraft
+18:41:32 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.8, model arrival y 43.9
+18:41:43 [bot] islands 17, edges 137, updrafts 16
+18:41:43 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:41:47 [bot]   leg toUpdraft at -14.2,74.0,9.3 isl 9 -> updraft
+18:41:47 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.5, model arrival y 44.2
+18:42:10 [bot]   leg glide at -53.6,106.8,30.8 isl -1 -> -45.5,35.5,97.0 isl 12
+18:42:15 [bot]   leg walk at -46.5,97.0,34.9 isl 12 -> -46.5,29.5,97.0 isl 12
+18:42:18 [bot]   leg toUpdraft at 0.0,74.0,0.0 isl 9 -> updraft
+18:42:18 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 74.0, dist 70.7, model arrival y 28.6
+18:43:08 [bot] islands 17, edges 137, updrafts 16
+18:43:08 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:43:08 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:43:08 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4
+18:43:31 [bot]   leg glide at -53.6,106.5,30.7 isl -1 -> -45.5,35.5,97.0 isl 12
+18:43:36 [bot]   leg walk at -46.5,97.0,34.9 isl 12 -> -46.5,29.5,97.0 isl 12
+18:43:37 [bot]   leg toUpdraft at -46.5,97.0,29.5 isl 12 -> updraft
+18:43:37 [bot]   leg to updraft (-71,4 y0 64 y1 125) from y 97.0, dist 35.2, model arrival y 74.4
+18:43:56 [bot]   leg glide at -69.4,126.6,5.1 isl -1 -> -40.5,-23.5,87.0 isl 5
+18:44:15 [bot] shard 1/12 mined after 68 s (carrying 1)
+18:44:15 [bot]   leg walk at -31.5,87.1,-31.5 isl 5 -> -34.5,-68.5,87.0 isl 5
+18:44:16 [bot]   leg glide at -34.5,87.0,-68.5 isl 5 -> -32.5,-87.5,58.0 isl 1
+18:44:26 [bot] shard 2/12 mined after 78 s (carrying 2)
+18:44:26 [bot]   leg walk at -31.5,58.1,-95.5 isl 1 -> -22.5,-88.5,58.0 isl 1
+18:44:26 [bot]   leg toUpdraft at -22.5,58.0,-88.5 isl 1 -> updraft
+18:44:26 [bot]   leg to updraft (-20,-85 y0 54 y1 113) from y 58.0, dist 4.3, model arrival y 55.2
+18:44:42 [bot]   leg glide at -20.6,115.0,-86.5 isl -1 -> 14.5,-92.5,67.0 isl 4
+18:45:00 [bot] shard 3/12 mined after 113 s (carrying 3)
+18:45:00 [bot]   leg walk at 32.5,67.0,-95.5 isl 4 -> 37.5,-66.5,67.0 isl 4
+18:45:01 [bot]   leg toUpdraft at 37.5,67.0,-66.5 isl 4 -> updraft
+18:45:01 [bot]   leg to updraft (40,-63 y0 63 y1 118) from y 67.0, dist 4.9, model arrival y 63.9
+18:45:16 [bot]   leg glide at 39.5,119.7,-63.9 isl -1 -> 11.5,-12.5,74.0 isl 9
+18:45:38 [bot] socketed: beacon 3/12 after 150 s
+18:45:38 [bot]   leg walk at -2.5,74.0,0.5 isl 9 -> 18.5,0.5,74.0 isl 9
+18:45:38 [bot]   leg toUpdraft at 18.5,74.0,0.5 isl 9 -> updraft
+18:45:38 [bot]   leg to updraft (63,2 y0 40 y1 98) from y 74.0, dist 44.5, model arrival y 45.4
+18:45:59 [bot]   leg glide at 61.1,99.6,1.9 isl -1 -> 54.5,27.5,76.0 isl 13
+18:46:13 [bot] shard 4/12 mined after 186 s (carrying 1)
+18:46:13 [bot] no route 13 -> 18
+18:46:18 final state: no route
+18:46:18 page errors: []
+18:46:36 [bot] islands 17, edges 137, updrafts 16
+18:46:36 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:46:37 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:46:37 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4
+18:46:51 [bot] islands 17, edges 101, updrafts 16
+18:46:51 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:46:51 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:46:51 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4
+18:47:14 [bot]   leg glide at -53.5,106.6,30.7 isl -1 -> -46.5,33.5,97.0 isl 12
+18:47:54 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -46.5,29.5,97.0 isl 12
+18:47:54 [bot]   walk: not on that island; replanning (try 2)
+18:47:54 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:47:55 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:47:55 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4
+
+[killed]
