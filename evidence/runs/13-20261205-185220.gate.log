@@ -1,0 +1,214 @@
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /index.html HTTP/1.1" 200 -
+
+
+Running 4 tests using 1 worker
+
+[1/4] tests/e2e/13-bugs.spec.js:5:1 › the beacon cannot be mined
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/physics.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/world.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/stats.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/touch.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:27] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[2/4] tests/e2e/13-bugs.spec.js:13:1 › clicks on overlays never lock the pointer or mine
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/touch.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:28] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[3/4] tests/e2e/13-bugs.spec.js:35:1 › a pointer-lock mouse spike does not whip the camera
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/touch.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:29] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[4/4] tests/e2e/13-bugs.spec.js:47:3 › phone labels › touch button labels fit inside their buttons
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/input.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/touch.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:30] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 19:04:31] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+  4 passed (4.4s)
+GATE PASS (13)

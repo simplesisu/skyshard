@@ -137,11 +137,22 @@
    "tok_s": 225.9,
    "peak_tok_s": 505.6,
    "acceptance_length": 2.61
+  },
+  {
+   "id": "13",
+   "name": "bugs",
+   "tokens": 15176,
+   "prompt_tokens": 1543809,
+   "seconds": 726,
+   "decode_seconds": 63.9,
+   "tok_s": 237.5,
+   "peak_tok_s": 453.7,
+   "acceptance_length": 2.52
   }
  ],
- "total_tokens": 378508,
- "prompt_tokens": 19725977,
- "wall_seconds": 3117,
- "mean_tok_s": 252.3,
+ "total_tokens": 393684,
+ "prompt_tokens": 21269786,
+ "wall_seconds": 3843,
+ "mean_tok_s": 251.7,
  "peak_tok_s": 922.9
 }

@@ -13,6 +13,7 @@ import { createInput } from './input.js';
 import { isTouchDevice, createTouchControls } from './touch.js';
 import { createParticles } from './fx.js';
 import { createSfx } from './sfx.js';
+import { createUpdraftVisuals } from './updrafts.js';
 
 const SEED = 20261205;
 const HOTBAR = [DIRT, STONE, PLANK, SAND, LEAF];   // slots 1-5
@@ -48,6 +49,8 @@ let glideW = 0;                     // eased 0..1 glide amount (FOV, wings)
 let roll = 0;                       // eased camera roll from strafe
 let strafeInput = 0;                // last raw strafe input (-1..1)
 let lastAutoGlide = false;          // our own glide signal from last frame
+let jumpHeldNow = false;            // last frame's jump input (Space / button)
+let wasInUpdraft = false;           // inside an updraft column last frame (contract 14)
 
 // --- boot ---------------------------------------------------------------------
 
@@ -65,6 +68,8 @@ if (touchMode) {
 }
 const fx = createParticles(THREE, view.scene, { density: touchMode ? 0.5 : 1 });
 const sfx = createSfx();
+// Updraft visuals (contract 14): one swirling particle column per updraft.
+const updraftVis = createUpdraftVisuals(THREE, view.scene, world.updrafts);
 
 // --- hotbar selection ---------------------------------------------------------
 
@@ -119,6 +124,8 @@ const game = {
   // Live particle count (mining bursts) and effects played so far.
   get particles() { return fx.count; },
   get sfx() { return sfx.count; },
+  // Number of updraft visuals (contract 14): one per updraft.
+  get updraftVisuals() { return updraftVis.count; },
 
   teleport(x, y, z) {
     body.x = x; body.y = y; body.z = z;
@@ -282,8 +289,8 @@ function applyMovement() {
   body.vz = dz * WALK_SPEED;
   // Jump: Space on the keyboard or the jump button. A fast tap queues an
   // edge (consumeJumpEdge) so it survives down+up between two frames.
-  const jumpHeld = input.isDown('Space') || (touchCtl !== null && touchCtl.state.jumpHeld);
-  if (body.onGround && (jumpHeld || (touchCtl !== null && touchCtl.consumeJumpEdge()))) {
+  jumpHeldNow = input.isDown('Space') || (touchCtl !== null && touchCtl.state.jumpHeld);
+  if (body.onGround && (jumpHeldNow || (touchCtl !== null && touchCtl.consumeJumpEdge()))) {
     body.vy = JUMP_SPEED;
     sfx.play('jump');
   }
@@ -291,7 +298,7 @@ function applyMovement() {
   // the fall speed). The glide signal is only written when it changes on our
   // side, so external code (tests) that forces body.gliding directly is not
   // clobbered.
-  const autoGlide = !body.onGround && jumpHeld && body.vy < 0;
+  const autoGlide = !body.onGround && jumpHeldNow && body.vy < 0;
   if (autoGlide || lastAutoGlide) body.gliding = autoGlide;
   lastAutoGlide = autoGlide;
 }
@@ -340,7 +347,32 @@ function frame(now) {
 
   // Movement + physics.
   applyMovement();
+
+  // Updraft lift (contract 14): gliding — or holding jump while falling —
+  // inside a column gets a steady +8 rise, capped at three blocks above
+  // the column top. Entering one plays a soft whoosh, once.
+  let liftCol = null;
+  if (world.updraftAt(body.x, body.y, body.z) > 0) {
+    if (!wasInUpdraft) sfx.play('whoosh');
+    wasInUpdraft = true;
+    if ((body.gliding || (jumpHeldNow && body.vy < 0)) &&
+        (!body.onGround || body.vy <= 0)) {
+      for (const u of world.updrafts) {
+        const dx = body.x - u.x, dz = body.z - u.z;
+        if (dx * dx + dz * dz <= u.r * u.r &&
+            body.y >= u.y0 && body.y <= u.y1 + 2) { liftCol = u; break; }
+      }
+    }
+  } else {
+    wasInUpdraft = false;
+  }
+  if (liftCol) body.vy = 8;
+
   step(body, dt, isSolidAt);
+  if (liftCol && body.y > liftCol.y1 + 3) {   // cap the height at y1 + 3
+    body.y = liftCol.y1 + 3;
+    if (body.vy > 0) body.vy = 0;
+  }
   if (body.y < 0) game.teleport(world.spawn.x, world.spawn.y, world.spawn.z);  // fell off
 
   // Glide wind: filtered noise, volume by speed (contract 10).
@@ -386,6 +418,7 @@ function frame(now) {
   view.setCamera(body, yaw, pitch, roll);
   view.setGlideWings(glideW);
   view.setDayNight(gameTime);
+  updraftVis.update(elapsed);
   view.updateEffects(elapsed);
   view.render();
 }

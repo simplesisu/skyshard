@@ -1,3 +1,25 @@
 Warning: No project session found with id 'skyshard-13'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Wiki isn't initialized for this repo — skipping (not part of the contract). Done.
+
+## Report — Contract 13: playtest bug fixes
+
+**Files changed** (all in `src/`, commit `6a14c27 13: playtest fixes`):
+
+1. **B1 — beacon unmineable** (`src/main.js`): `mine()` now imports `BEACON` and returns `null` when the raycast hits the beacon block, before any deletion/inventory/sfx side effects.
+2. **B2 — overlay click gating** (`src/main.js`, `src/input.js`, `src/hud.js`):
+   - `hud` exposes a new `winOpen` getter (`#win.show`).
+   - `createInput` takes an `isActive` predicate; canvas `mousedown` is ignored while an overlay is open, so clicks never queue mines/places.
+   - The canvas `click` → `requestPointerLock` listener is gated by a new `overlayOpen()` helper (`titleOpen || statsOpen || hud.winOpen`); the `pointerlockchange`-→-title and Escape-→-title handlers use the same helper, so the win screen is no longer yanked back to the title when the lock releases. Buttons (`#btn-play`, `#btn-stats`, `#btn-continue`) are untouched and still work.
+3. **Pointer-lock spike** (`src/input.js`): mousemove deltas with `|movementX|` or `|movementY|` > 250 px are dropped (spec: "> 250").
+4. **Touch labels** (`src/touch.js`): `#touch-controls #btn-socket { font-size: 9px; letter-spacing: 0; white-space: nowrap; }`. Two IDs were needed — the shared `#touch-controls button` rule (ID+type specificity) outranked a lone `#btn-socket`; verified by measuring in a real browser (11 px font measured 51.9 px text in a 44 px client width; 9 px ≈ 42 px fits). Other labels (JUMP/MINE/PLACE) already fit.
+
+**Verified:**
+- `./verify.sh 13` → `GATE PASS (13)` — 4/4 e2e tests (beacon mine refusal, overlay clicks, mouse spike, phone labels).
+- `./verify.sh ..13` → `GATE PASS (..13)` — 18 e2e passed, all unit suites up to 13 passed (fail=0 required for the PASS line).
+- Socket fit confirmed by direct browser measurement (Playwright, Pixel 7 landscape descriptor), not just the gate.
+
+**Not verified:** contract 14 (updrafts) tests exist but are out of scope for this gate; I did not run them. The `git add -A` commit also swept in orchestrator-side `evidence/` and `orchestration/BUILDLOG.md` changes that were already dirty (gpu-logger appends) — per the standing rule 5, not something I created.
+
+**Hiccup worth noting:** my first CSS comment used backticks inside the CSS template literal in `touch.js`, which broke the module (all 4 tests failed at boot). Caught via `node --check`, fixed, gate green.

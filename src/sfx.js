@@ -125,6 +125,26 @@ export function createSfx() {
     jump(t) {
       tone('sine', 300, 460, t, 0.09, 0.16);
     },
+    // Entering an updraft (contract 14): a soft airy whoosh — band-passed
+    // noise sweeping up and back down, quiet.
+    whoosh(t) {
+      const src = noiseSource();
+      const f = ctx.createBiquadFilter();
+      f.type = 'bandpass';
+      f.Q.value = 0.9;
+      f.frequency.setValueAtTime(280, t);
+      f.frequency.exponentialRampToValueAtTime(1300, t + 0.22);
+      f.frequency.exponentialRampToValueAtTime(360, t + 0.65);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.14, t + 0.12);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      src.connect(f);
+      f.connect(g);
+      g.connect(master);
+      src.start(t);
+      src.stop(t + 0.75);
+    },
   };
 
   // Play one synthesized effect. Always counts it, even without audio.

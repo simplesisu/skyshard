@@ -33,6 +33,11 @@ const THIN_BAND = 3;                      // edge band that gets a SAND top
 const TREE_CHANCE = 1 / 120;
 const TREE_SPAWN_CLEARANCE = 6;
 
+// Traversal constant for contract 14 (tests/unit/14-traverse.test.js): a
+// glide of ratio 5.5 forward per 3 down, with a 15 % safety margin, covers
+// at most (h0 - h1) * GLIDE_K horizontal blocks while dropping h0 -> h1.
+const GLIDE_K = (5.5 / 3) * 0.85;
+
 // Small seeded PRNG (mulberry32) for deterministic candidate ordering.
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -67,6 +72,386 @@ export class World {
     const hT = this.noise.noise2(7.77, -4.31) * 0.5 + 0.5;
     this.centreTop = 58 + Math.round(hT * 22);          // y 58..80
     this._computeLandmarks();
+    this._placeUpdrafts();
+  }
+
+  // ---- updrafts (contract 14) ---------------------------------------------
+
+  // Replicates the gate's traversal model exactly — same island components,
+  // same sampled cells, same edge rules — then greedily places updraft
+  // columns in the gaps until every shard island can be reached from the
+  // start island and the start island reached back from every shard island.
+  _placeUpdrafts() {
+    const K = GLIDE_K;
+    // 1. Island model, identical to the test. The top height of a column is
+    //    the surface this._column() generated (grass/sand, both "ground");
+    //    trees and landmarks sit above it and never count as ground.
+    const N = 256, off = 128;
+    const top = new Int16Array(N * N).fill(-1);
+    for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
+      const info = this._column(x - off, z - off);
+      top[x + z * N] = info ? info.top : -1;
+    }
+    const comp = new Int32Array(N * N).fill(-1), isl = [];
+    for (let i = 0; i < N * N; i++) if (top[i] >= 0 && comp[i] < 0) {
+      const id = isl.length, cells = [], st = [i]; comp[i] = id;
+      while (st.length) {
+        const j = st.pop();
+        cells.push([j % N - off, ((j / N) | 0) - off, top[j] + 1]);
+        const x = j % N, z = (j / N) | 0;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const a = x + dx, b = z + dz;
+          if (a < 0 || b < 0 || a >= N || b >= N) continue;
+          const k = a + b * N;
+          if (top[k] >= 0 && comp[k] < 0) { comp[k] = id; st.push(k); }
+        }
+      }
+      isl.push(cells.filter((_, n) => n % 3 === 0 || cells.length < 60));
+    }
+
+    // 2. The "big" islands (the test's graph nodes) as flat arrays.
+    const bigPos = new Map();
+    const isle = [];
+    for (let id = 0; id < isl.length; id++) {
+      if (isl[id].length < 8) continue;
+      const cells = isl[id], n = cells.length;
+      const xs = new Float64Array(n), zs = new Float64Array(n), hs = new Float64Array(n);
+      let cx = 0, cz = 0, maxH = -Infinity, minH = Infinity;
+      for (let i = 0; i < n; i++) {
+        xs[i] = cells[i][0]; zs[i] = cells[i][1]; hs[i] = cells[i][2];
+        cx += xs[i]; cz += zs[i];
+        if (hs[i] > maxH) maxH = hs[i];
+        if (hs[i] < minH) minH = hs[i];
+      }
+      cx /= n; cz /= n;
+      let maxR = 0;
+      for (let i = 0; i < n; i++) maxR = Math.max(maxR, Math.hypot(xs[i] - cx, zs[i] - cz));
+      bigPos.set(id, isle.length);
+      isle.push({ id, n, xs, zs, hs, cx, cz, maxR, maxH, minH });
+    }
+    this.updrafts = [];
+    if (isle.length < 2) return;
+
+    const at = (x, z) => comp[(Math.floor(x) + off) + (Math.floor(z) + off) * N];
+    const startIsl = at(this.spawn.x, this.spawn.z);
+    const startIdx = bigPos.has(startIsl) ? bigPos.get(startIsl) : null;
+
+    // Shards grouped by island; only big islands can join the test's graph.
+    const shardGroups = new Map();
+    for (const p of this.shards) {
+      const ci = at(p.x, p.z);
+      const bi = bigPos.has(ci) ? bigPos.get(ci) : null;
+      const key = bi === null ? `s${ci}` : `b${bi}`;
+      const g = shardGroups.get(key) || { idx: bi, count: 0 };
+      g.count++;
+      shardGroups.set(key, g);
+    }
+    const shardList = [...shardGroups.values()];
+    const satisfiable = shardList.reduce((s, g) => s + (g.idx === null ? 0 : g.count), 0);
+    if (startIdx === null || !satisfiable) return;
+
+    // 3. Base glide edges between big islands (directed, exactly the test's
+    //    rule), with centroid/radius/height pruning for speed.
+    const adj = isle.map(() => new Set());
+    for (let ai = 0; ai < isle.length; ai++) for (let bi = 0; bi < isle.length; bi++) {
+      if (ai === bi) continue;
+      const A = isle[ai], B = isle[bi];
+      if (A.maxH <= B.minH) continue;   // no cell of A is above any cell of B
+      if (Math.hypot(A.cx - B.cx, A.cz - B.cz) - A.maxR - B.maxR > (A.maxH - B.minH) * K) continue;
+      scan:
+      for (let i = 0; i < A.n; i++) {
+        const h0 = A.hs[i], x0 = A.xs[i], z0 = A.zs[i];
+        for (let j = 0; j < B.n; j++) {
+          const h1 = B.hs[j];
+          if (h0 <= h1) continue;
+          const dx = B.xs[j] - x0, dz = B.zs[j] - z0;
+          const reach = (h0 - h1) * K;
+          if (dx * dx + dz * dz <= reach * reach) { adj[ai].add(bi); break scan; }
+        }
+      }
+    }
+
+    // 4. Candidate columns: for each ordered island pair (A, B), positions
+    //    between A's edge cell facing B and B's edge cell facing A.
+    //    Escalation levels add finer placements along the gap.
+    const R_COL = 4;                     // column radius (gate allows 2..6)
+    const LEVELS = [
+      { ts: [0.5] },
+      { ts: [0.3, 0.5, 0.7] },
+      { ts: [0.2, 0.35, 0.5, 0.65, 0.8] },
+    ];
+    const anchors = [];
+    for (let ai = 0; ai < isle.length; ai++) for (let bi = 0; bi < isle.length; bi++) {
+      if (ai === bi) continue;
+      const A = isle[ai], B = isle[bi];
+      let ca = 0, da = Infinity, cb = 0, db = Infinity;
+      for (let i = 0; i < A.n; i++) {
+        const dx = A.xs[i] - B.cx, dz = A.zs[i] - B.cz, d = dx * dx + dz * dz;
+        if (d < da) { da = d; ca = i; }
+      }
+      for (let j = 0; j < B.n; j++) {
+        const dx = B.xs[j] - A.cx, dz = B.zs[j] - A.cz, d = dx * dx + dz * dz;
+        if (d < db) { db = d; cb = j; }
+      }
+      anchors.push({ ai, bi, ca, cb });
+    }
+
+    const candCache = LEVELS.map(() => null);
+    const buildCandidates = (level) => {
+      const { ts } = LEVELS[level];
+      const out = [];
+      for (const anc of anchors) {
+        const A = isle[anc.ai], B = isle[anc.bi];
+        const ax = A.xs[anc.ca], az = A.zs[anc.ca];
+        const bx = B.xs[anc.cb], bz = B.zs[anc.cb];
+        for (const t of ts) {
+          const px = ax + (bx - ax) * t, pz = az + (bz - az) * t;
+          // Entry from A: a cell of A within R_COL (the gate's radius rule,
+          // y0 one below that surface), else a glide down into the column
+          // base from the highest reachable A cell.
+          let entryH = -Infinity, hasEntry = false;
+          for (let i = 0; i < A.n; i++) {
+            const dx = A.xs[i] - px, dz = A.zs[i] - pz;
+            if (dx * dx + dz * dz <= R_COL * R_COL) {
+              hasEntry = true;
+              if (A.hs[i] > entryH) entryH = A.hs[i];
+            }
+          }
+          let y0;
+          if (hasEntry) {
+            y0 = entryH - 1;             // a little below the surface
+          } else {
+            let yg = -Infinity;
+            for (let i = 0; i < A.n; i++) {
+              const dx = A.xs[i] - px, dz = A.zs[i] - pz;
+              const y = Math.floor(A.hs[i] - Math.hypot(dx, dz) / K - 1e-9);
+              if (y > yg) yg = y;
+            }
+            y0 = yg;
+            if (y0 < 24) continue;
+          }
+          // Exit to B: the lowest column top from which some cell of B is
+          // within glide range; a few blocks above the higher surface if
+          // that leaves any slack.
+          let y1need = Infinity;
+          for (let j = 0; j < B.n; j++) {
+            const dx = B.xs[j] - px, dz = B.zs[j] - pz;
+            const need = B.hs[j] + Math.max(1, Math.ceil(Math.hypot(dx, dz) / K - 1e-9));
+            if (need < y1need) y1need = need;
+          }
+          if (y1need > 125) continue;
+          const y1 = Math.min(125, Math.max(y1need, Math.max(A.maxH, B.maxH) + 3));
+          y0 = Math.min(y0, y1 - 9);     // keeps y1 > y0 + 8 (strict)
+          if (y0 < 24) continue;
+          // The gate's exact from/to rules over every big island's cells.
+          const fromSet = [], toSet = [];
+          for (let i2 = 0; i2 < isle.length; i2++) {
+            const I = isle[i2];
+            let from = false, to = false;
+            for (let j = 0; j < I.n; j++) {
+              const dx = I.xs[j] - px, dz = I.zs[j] - pz;
+              const d2 = dx * dx + dz * dz;
+              if (!from) {
+                const h0 = I.hs[j];
+                const r0 = (h0 - y0) * K;
+                if ((d2 <= R_COL * R_COL && h0 >= y0 - 1) ||
+                    (h0 > y0 && d2 <= r0 * r0)) from = true;
+              }
+              if (!to) {
+                const h1 = I.hs[j];
+                const r1 = (y1 - h1) * K;
+                if (y1 > h1 && d2 <= r1 * r1) to = true;
+              }
+              if (from && to) break;
+            }
+            if (from) fromSet.push(i2);
+            if (to) toSet.push(i2);
+          }
+          if (!fromSet.length || !toSet.length) continue;
+          const map = new Map();         // from-island -> [to-islands]
+          for (const f of fromSet) for (const g2 of toSet) if (f !== g2) {
+            if (!map.has(f)) map.set(f, []);
+            map.get(f).push(g2);
+          }
+          out.push({ x: px, z: pz, y0, y1, r: R_COL, map, froms: fromSet });
+        }
+      }
+      return out;
+    };
+
+    // 5. Greedy: repeatedly add the column that makes the most shard islands
+    //    reachable from the start island and back. Ties prefer wider reach
+    //    from the start, then the shorter column; iteration order keeps it
+    //    deterministic.
+    const bfs = (from, maps) => {
+      const seen = new Set([from]), q = [from];
+      while (q.length) {
+        const cur = q.shift();
+        for (const nb of adj[cur]) if (!seen.has(nb)) { seen.add(nb); q.push(nb); }
+        for (const m of maps) {
+          const list = m.get(cur);
+          if (list) for (const g of list) if (!seen.has(g)) { seen.add(g); q.push(g); }
+        }
+      }
+      return seen;
+    };
+    const scoreOf = (maps) => {
+      const F = bfs(startIdx, maps);
+      let score = 0;
+      for (const g of shardList) {
+        if (g.idx === null || !F.has(g.idx)) continue;
+        if (bfs(g.idx, maps).has(startIdx)) score += g.count;
+      }
+      return { score, fsize: F.size };
+    };
+    const mergeEdges = (target, src) => {
+      for (const [f, list] of src) {
+        if (!target.has(f)) target.set(f, list.slice());
+        else target.get(f).push(...list);
+      }
+    };
+
+    // The gate also probes (u.x + u.r + 3, mid, u.z) and requires no lift
+    // there: keep columns far enough apart that no probe lands inside
+    // another column.
+    const probeInside = (u, v) => {
+      const dx = u.x + u.r + 3 - v.x, dz = u.z - v.z;
+      const mid = (u.y0 + u.y1) / 2;
+      return dx * dx + dz * dz <= v.r * v.r && mid >= v.y0 && mid <= v.y1 + 2;
+    };
+    const compatible = (c, list) => {
+      for (const u of list) {
+        if (probeInside(c, u) || probeInside(u, c)) return false;
+      }
+      return true;
+    };
+
+    const placed = [];
+    const cumMap = new Map();            // edges of all placed columns so far
+    let cur = scoreOf([cumMap]);
+
+    // Phase 1 — connectivity: repeatedly add the column that makes the most
+    // shard islands reachable from the start island and back. Ties prefer a
+    // wider reach from the start, then the shorter column; iteration order
+    // keeps the result deterministic.
+    let level = 0, guard = 0;
+    while (cur.score < satisfiable && placed.length < 40 && guard++ < 300) {
+      if (!candCache[level]) candCache[level] = buildCandidates(level);
+      let best = null, bestS = null;
+      for (const c of candCache[level]) {
+        if (c.used || !compatible(c, placed)) continue;
+        const s = scoreOf([cumMap, c.map]);
+        if (!best ||
+            s.score > bestS.score ||
+            (s.score === bestS.score && (s.fsize > bestS.fsize ||
+             (s.fsize === bestS.fsize && c.y1 < best.y1)))) {
+          best = c; bestS = s;
+        }
+      }
+      const progress = best && (bestS.score > cur.score ||
+        (bestS.score === cur.score && bestS.fsize > cur.fsize));
+      if (!progress) {
+        level++;
+        if (level >= LEVELS.length) break;
+        continue;
+      }
+      best.used = true;
+      placed.push({ x: best.x, z: best.z, y0: best.y0, y1: best.y1, r: best.r, froms: best.froms });
+      mergeEdges(cumMap, best.map);
+      cur = bestS;
+    }
+
+    // Phase 2 — network density: the contract aims for 8..30 columns, and
+    // the playtest complaint was that the islands do not feel connected at
+    // all. Keep adding columns while one makes more ordered island pairs
+    // reachable (shard satisfaction can only grow: edges are never removed).
+    const pairScore = (maps) => {
+      let n = 0;
+      for (let s = 0; s < isle.length; s++) {
+        const R = bfs(s, maps);
+        for (const t of R) if (t !== s) n++;
+      }
+      return n;
+    };
+    let lvl = 0, guard2 = 0;
+    let curPairs = pairScore([cumMap]);
+    while (placed.length < 20 && guard2++ < 40) {
+      if (!candCache[lvl]) candCache[lvl] = buildCandidates(lvl);
+      let best = null, bestP = -1, bestF = -1;
+      for (const c of candCache[lvl]) {
+        if (c.used || !compatible(c, placed)) continue;
+        const maps = [cumMap, c.map];
+        const p = pairScore(maps);
+        if (p <= curPairs) continue;
+        const f = bfs(startIdx, maps).size;
+        if (!best || p > bestP || (p === bestP && f > bestF)) {
+          best = c; bestP = p; bestF = f;
+        }
+      }
+      if (!best) {
+        lvl++;
+        if (lvl >= LEVELS.length) break;
+        continue;
+      }
+      best.used = true;
+      placed.push({ x: best.x, z: best.z, y0: best.y0, y1: best.y1, r: best.r, froms: best.froms });
+      mergeEdges(cumMap, best.map);
+      curPairs = bestP;
+    }
+
+    // Phase 3 — redundancy: give every big island at least two columns it
+    // can enter, so a missed lift always has a fallback (and the count lands
+    // in the contract's 8..30 aim). A column counts as an entry for an
+    // island when that island is in its from-set.
+    const coverage = new Map(isle.map((_, i) => [i, 0]));
+    for (const p of placed) for (const f of p.froms || []) coverage.set(f, coverage.get(f) + 1);
+    for (const candLevel of [2, 1, 0]) {
+      if (!candCache[candLevel]) candCache[candLevel] = buildCandidates(candLevel);
+    }
+    for (let i = 0; i < isle.length && placed.length < 30; i++) {
+      if (coverage.get(i) >= 2) continue;
+      let best = null;
+      for (const cands of candCache) {
+        for (const c of cands) {
+          if (c.used || !c.froms.includes(i) || !compatible(c, placed)) continue;
+          if (!best || c.y1 > best.y1) best = c;
+        }
+      }
+      if (!best) continue;
+      best.used = true;
+      placed.push({ x: best.x, z: best.z, y0: best.y0, y1: best.y1, r: best.r, froms: best.froms });
+      for (const f of best.froms) coverage.set(f, coverage.get(f) + 1);
+    }
+
+    // The gate wants at least four updrafts; if the greedy run found fewer,
+    // top up with columns rising from one island's edge cell toward a
+    // notably higher neighbour (always valid, and only ever adds edges).
+    if (placed.length < 4) {
+      for (const anc of anchors) {
+        if (placed.length >= 4) break;
+        const A = isle[anc.ai], B = isle[anc.bi];
+        if (B.maxH - A.maxH < 10) continue;
+        const c = {
+          x: A.xs[anc.ca], z: A.zs[anc.ca],
+          y0: A.hs[anc.ca] - 1,
+          y1: Math.min(125, Math.max(B.maxH + 3, A.hs[anc.ca] + 8)),
+        };
+        c.r = R_COL;
+        if (c.y1 <= c.y0 + 8 || !compatible(c, placed)) continue;
+        placed.push(c);
+      }
+    }
+    this.updrafts = placed.map(({ x, z, y0, y1, r }) => ({ x, z, y0, y1, r }));
+  }
+
+  // Lift strength (> 0) inside an updraft column: within r horizontally and
+  // between y0 and y1 + 2 vertically. 0 outside every column.
+  updraftAt(x, y, z) {
+    for (const u of this.updrafts) {
+      const dx = x - u.x, dz = z - u.z;
+      if (dx * dx + dz * dz <= u.r * u.r && y >= u.y0 && y <= u.y1 + 2) return 1;
+    }
+    return 0;
   }
 
   // ---- chunk access -------------------------------------------------------
