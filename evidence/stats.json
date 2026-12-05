@@ -60,11 +60,22 @@
    "tok_s": 263.2,
    "peak_tok_s": 657.0,
    "acceptance_length": 2.87
+  },
+  {
+   "id": "06",
+   "name": "play",
+   "tokens": 10902,
+   "prompt_tokens": 778607,
+   "seconds": 163,
+   "decode_seconds": 47.1,
+   "tok_s": 231.7,
+   "peak_tok_s": 304.3,
+   "acceptance_length": 2.49
   }
  ],
- "total_tokens": 123675,
- "prompt_tokens": 4162376,
- "wall_seconds": 1488,
- "mean_tok_s": 269.1,
+ "total_tokens": 134577,
+ "prompt_tokens": 4940983,
+ "wall_seconds": 1651,
+ "mean_tok_s": 265.6,
  "peak_tok_s": 922.9
 }

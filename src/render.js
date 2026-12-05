@@ -270,6 +270,21 @@ export function createScene3D(THREE, world, container) {
   for (const p of world.shards) addGlow(p.x + 0.5, p.y + 0.9, p.z + 0.5, 0xb07cff, 2.0);
   addGlow(world.beacon.x + 0.5, world.beacon.y + 1.4, world.beacon.z + 0.5, 0xffc94d, 3.5);
 
+  // Beacon beam: a tall additive cylinder shot into the sky once the beacon
+  // is lit (contract 07). Hidden until lightBeacon() is called.
+  const beamMat = new THREE.MeshBasicMaterial({
+    color: 0xffd76a, transparent: true, opacity: 0.5,
+    blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
+    side: THREE.DoubleSide,
+  });
+  const beam = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.55, 0.95, 700, 16, 1, true), beamMat);
+  beam.position.set(world.beacon.x + 0.5, world.beacon.y + 350, world.beacon.z + 0.5);
+  beam.renderOrder = 3;
+  beam.visible = false;
+  scene.add(beam);
+  function lightBeacon() { beam.visible = true; }
+
   // Day/night -----------------------------------------------------------------
   const sunDir = new THREE.Vector3();
 
@@ -316,6 +331,10 @@ export function createScene3D(THREE, world, container) {
       g.sprite.scale.setScalar(g.baseScale * pulse);
       g.mat.opacity = 0.55 + 0.40 * pulse;
     }
+    if (beam.visible) {
+      beamMat.opacity = 0.42 + 0.14 * Math.sin(elapsed * 3.1);
+      beam.rotation.y = elapsed * 0.4;
+    }
   }
 
   function setCamera(body, yaw, pitch) {
@@ -331,7 +350,7 @@ export function createScene3D(THREE, world, container) {
   return {
     renderer, scene, camera,
     meshAllChunks, rebuildDirty,
-    setDayNight, updateEffects, setCamera, render,
+    setDayNight, updateEffects, setCamera, render, lightBeacon,
     get chunkCount() { return chunkMeshes.size; },
   };
 }

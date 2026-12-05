@@ -1,3 +1,21 @@
 Warning: No project session found with id 'skyshard-06'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+## Report — Contract 06
+
+**Files changed:** `src/main.js`, `src/hud.js` (committed as `a83865b 06: play`)
+
+**What was done (all in `src/main.js` unless noted):**
+1. **Movement constants** — `WALK_SPEED` 5 → 5.5 blocks/s, `JUMP_SPEED` 9.5 → 9. Pitch clamp changed from the magic `1.55` to an exact `PITCH_LIMIT = 89°`, applied in `lookAt` and the mouse-look path. Mouse deltas only accumulate while pointer-locked (already true in `input.js`); keys poll from a `window` listener, so they work without lock.
+2. **Physics/respawn** — `step(body, dt, isSolidAt)` ran each frame already; kept, plus fell-off check `body.y < 0 → teleport(spawn)`.
+3. **Glide** — added `body.gliding = !onGround && Space held && vy < 0` in `applyMovement` (physics caps fall speed at 3).
+4. **Mouse** — canvas `click` requests pointer lock; frame loop consumes clicks: button 0 → `mine()`, button 2 → `place()` (context menu already suppressed in `input.js`); `KeyE` keydown → `socket()`.
+5. **Highlight** — a `THREE.LineSegments` wireframe box (EdgesGeometry of a 1.002 cube) re-raycasted each frame around the targeted cell, hidden when nothing is targeted.
+6. **HUD** — `#hud-shards` / `#hud-beacon` already existed from contract 05 with correct text and were already updated by `mine()`/`socket()`; verified, no change needed beyond below.
+7. **`src/hud.js` fix** — `#title` overlay covered the viewport with default pointer-events, which made the test's canvas click hang (first run timed out at 90 s). Added `pointer-events: none` to `#title`; the Play/Stats buttons keep their existing `pointer-events: auto`.
+
+**Gate results (verified):**
+- `./verify.sh 06` → `1 passed`, `GATE PASS (06)`
+- `./verify.sh ..06` → unit + e2e up to 06 all green, `GATE PASS (..06)`
+
+**Not verified:** actual visual appearance of the wireframe highlight and glide feel in a real browser (the e2e covers behavior, not rendering); pointer-lock mouse-look in headless Chromium (lock is optional/caught there).

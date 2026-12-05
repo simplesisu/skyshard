@@ -1,27 +1,51 @@
-// hud.js — DOM overlay: title screen, crosshair, FPS readout, and empty
-// placeholders for the contract-07 HUD parts (hotbar, shard/beacon counters,
-// compass, win screen) and the contract-08 stats panel.
+// hud.js — DOM overlay for Skyshard: title screen, crosshair, FPS, hotbar
+// with inventory counts, shard/beacon counters, a compass arrow pointing at
+// the nearest remaining shard (or the beacon when none are left), the win
+// screen, and the stats panel placeholder for contract 08.
+//
+// Style: semi-transparent dark panels, one accent colour (shard cyan),
+// system fonts only — no external resources.
+
+import { BLOCKS } from './blocks.js';
+
+const ACCENT = '#5ee8e0';   // shard cyan
 
 const CSS = `
+:root { --skyshard-accent: ${ACCENT}; }
 #title {
   position: fixed; inset: 0; z-index: 10;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 18px; text-align: center;
-  background: rgba(8, 10, 22, 0.45);
+  gap: 16px; text-align: center;
+  background: rgba(8, 10, 22, 0.5);
   pointer-events: none;   /* the canvas underneath stays clickable; buttons opt back in */
 }
 #title h1 {
-  margin: 0; font-size: 64px; letter-spacing: 14px; color: #fff;
-  text-shadow: 0 0 28px #7fd4ff, 0 2px 4px #000;
+  margin: 0; font-size: 60px; letter-spacing: 14px; color: #fff;
+  text-shadow: 0 0 28px ${ACCENT}, 0 2px 4px #000;
 }
-#title .tagline { margin: 0; color: #cdd6ea; font-size: 17px; max-width: 520px; }
-#title button {
+#title .tagline { margin: 0; color: #cdd6ea; font-size: 17px; max-width: 560px; line-height: 1.5; }
+#title .controls {
+  margin: 4px 0 0; padding: 12px 18px; max-width: 520px;
+  background: rgba(10, 14, 28, 0.72); border: 1px solid rgba(94, 232, 224, 0.25);
+  border-radius: 10px; color: #b9c4dd; font-size: 13px; line-height: 1.8; text-align: left;
+}
+#title .controls b { color: #eaf2ff; font-weight: 600; }
+#title .controls kbd {
+  display: inline-block; min-width: 16px; padding: 1px 6px; margin-right: 2px;
+  border: 1px solid #46536f; border-bottom-width: 2px; border-radius: 4px;
+  background: rgba(30, 40, 64, 0.9); color: #dfe8fa;
+  font: 11px ui-monospace, monospace; text-align: center;
+}
+#title button, #win button {
   pointer-events: auto; cursor: pointer;
   font: 600 16px system-ui, sans-serif; color: #eaf2ff;
-  background: rgba(30, 42, 70, 0.85); border: 1px solid #6f86b8;
+  background: rgba(22, 32, 56, 0.88); border: 1px solid rgba(94, 232, 224, 0.5);
   border-radius: 8px; padding: 10px 26px;
 }
-#title button:hover { background: rgba(52, 70, 110, 0.95); }
+#title button:hover, #win button:hover {
+  background: rgba(36, 52, 84, 0.95); border-color: ${ACCENT};
+  box-shadow: 0 0 10px rgba(94, 232, 224, 0.35);
+}
 #hud { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
 #crosshair {
   position: absolute; left: 50%; top: 50%; width: 18px; height: 18px;
@@ -36,32 +60,85 @@ const CSS = `
   position: absolute; top: 8px; left: 10px;
   font: 12px ui-monospace, monospace; color: #cfe0ff; opacity: 0.85;
 }
+/* Hotbar ---------------------------------------------------------------- */
 #hotbar {
   position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
   display: flex; gap: 6px;
 }
 #hotbar .slot {
-  width: 44px; height: 44px; border-radius: 6px;
-  border: 2px solid rgba(255, 255, 255, 0.35); background: rgba(0, 0, 0, 0.35);
+  position: relative; width: 48px; height: 48px; border-radius: 7px;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(8, 12, 24, 0.66);
+  box-sizing: border-box;
 }
-#hotbar .slot.selected { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.6); }
-#hud-shards, #hud-beacon {
-  position: absolute; top: 8px; right: 10px;
-  font: 600 14px system-ui, sans-serif; color: #e8e8f0;
+#hotbar .slot .swatch {
+  position: absolute; inset: 7px 7px 13px 7px; border-radius: 4px;
+  box-shadow: inset 0 -6px 8px rgba(0, 0, 0, 0.3), inset 0 4px 6px rgba(255, 255, 255, 0.18);
+}
+#hotbar .slot .key {
+  position: absolute; top: 1px; left: 4px;
+  font: 600 10px ui-monospace, monospace; color: #cfd8ec; opacity: 0.9;
+}
+#hotbar .slot .count {
+  position: absolute; bottom: 0; right: 4px;
+  font: 700 11px ui-monospace, monospace; color: #fff;
   text-shadow: 0 1px 2px #000;
 }
-#hud-beacon { top: 30px; }
-#compass {
-  position: absolute; top: 46px; left: 50%; transform: translateX(-50%);
-  width: 28px; height: 28px; display: none;
+#hotbar .slot.selected {
+  border-color: ${ACCENT};
+  box-shadow: 0 0 10px rgba(94, 232, 224, 0.55);
+  transform: translateY(-3px);
 }
+/* Counters -------------------------------------------------------------- */
+#hud-shards, #hud-beacon {
+  position: absolute; top: 8px; right: 10px;
+  padding: 2px 8px; border-radius: 6px;
+  background: rgba(8, 12, 24, 0.55);
+  font: 600 14px system-ui, sans-serif; color: #e8e8f0;
+}
+#hud-shards { color: #d9c2ff; }
+#hud-beacon { top: 34px; color: #ffd98a; }
+/* Compass --------------------------------------------------------------- */
+#compass {
+  position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 6px 10px; border-radius: 10px;
+  background: rgba(8, 12, 24, 0.55); border: 1px solid rgba(94, 232, 224, 0.25);
+}
+#compass .arrow {
+  width: 0; height: 0;
+  border-left: 7px solid transparent; border-right: 7px solid transparent;
+  border-bottom: 14px solid ${ACCENT};
+  filter: drop-shadow(0 0 4px rgba(94, 232, 224, 0.7));
+  transition: transform 80ms linear;
+}
+#compass.beacon .arrow {
+  border-bottom-color: #ffc94d;
+  filter: drop-shadow(0 0 4px rgba(255, 201, 77, 0.7));
+}
+#compass .clabel {
+  font: 600 11px ui-monospace, monospace; color: #cfe0ff; white-space: nowrap;
+}
+#compass.beacon .clabel { color: #ffd98a; }
+/* Win screen ------------------------------------------------------------ */
 #win {
   position: fixed; inset: 0; z-index: 20; display: none;
   align-items: center; justify-content: center;
-  background: rgba(6, 8, 18, 0.72); color: #fff; font-size: 40px;
-  letter-spacing: 6px;
+  background: rgba(6, 8, 18, 0.72);
 }
 #win.show { display: flex; }
+#win .panel {
+  text-align: center; padding: 34px 48px;
+  background: rgba(10, 14, 30, 0.88); border: 1px solid rgba(94, 232, 224, 0.4);
+  border-radius: 14px; box-shadow: 0 0 40px rgba(94, 232, 224, 0.18);
+}
+#win h2 {
+  margin: 0 0 14px; font-size: 34px; letter-spacing: 4px; color: #fff;
+  text-shadow: 0 0 22px ${ACCENT};
+}
+#win .winstats { margin: 0 0 20px; color: #c6d2ea; font-size: 15px; line-height: 1.9; }
+#win .winstats b { color: var(--skyshard-accent); font-weight: 600; }
+/* Stats panel (content comes from contract 08) --------------------------- */
 #stats {
   position: fixed; inset: 0; z-index: 30; display: none; overflow: auto;
   background: rgba(6, 8, 18, 0.92); padding: 32px;
@@ -71,7 +148,9 @@ const CSS = `
 #stats th, #stats td { border: 1px solid #3a4664; padding: 4px 10px; text-align: left; }
 `;
 
-export function createHUD({ onPlay }) {
+function cssColor(hex) { return `#${hex.toString(16).padStart(6, '0')}`; }
+
+export function createHUD({ hotbar = [], onPlay, onSelect }) {
   const style = document.createElement('style');
   style.textContent = CSS;
   document.head.appendChild(style);
@@ -91,6 +170,21 @@ export function createHUD({ onPlay }) {
   el('p', null, 'tagline', title,
     'Twelve shards fell from the sky onto islands above the clouds. ' +
     'Mine them, socket them in the beacon, and light your way home.');
+  const controls = el('div', null, 'controls', title);
+  const keys = [
+    ['WASD', 'move'], ['Space', 'jump — hold in the air to glide'],
+    ['Mouse', 'look'], ['L/R click', 'mine / place'],
+    ['1–5, wheel', 'select block'], ['E', 'socket shards at the beacon'],
+    ['B', 'how this was built'], ['Esc', 'back to this screen'],
+  ];
+  for (const [k, what] of keys) {
+    const line = document.createElement('div');
+    const b = document.createElement('b');
+    b.textContent = k;
+    line.appendChild(b);
+    line.appendChild(document.createTextNode(`  ${what}`));
+    controls.appendChild(line);
+  }
   const btnPlay = el('button', 'btn-play', null, title, 'Play');
   const btnStats = el('button', 'btn-stats', null, title, 'How this was built');
 
@@ -98,13 +192,33 @@ export function createHUD({ onPlay }) {
   const hud = el('div', 'hud', null, document.body);
   el('div', 'crosshair', null, hud);
   const fpsEl = el('div', 'fps', null, hud, '0 fps');
-  const hotbar = el('div', 'hotbar', null, hud);
-  for (let i = 0; i < 5; i++) el('div', null, 'slot', hotbar);
+
+  // Hotbar: exactly five slots, one per hotbar block id.
+  const hotbarEl = el('div', 'hotbar', null, hud);
+  const slots = hotbar.map((id, i) => {
+    const slot = el('div', null, 'slot', hotbarEl);
+    const swatch = el('div', null, 'swatch', slot);
+    swatch.style.background = cssColor(BLOCKS[id].color);
+    el('span', null, 'key', slot, String(i + 1));
+    const count = el('span', null, 'count', slot, '0');
+    return { slot, count, id, lastCount: -1 };
+  });
+
   const hudShards = el('div', 'hud-shards', null, hud, 'Shards: 0 / 12');
   const hudBeacon = el('div', 'hud-beacon', null, hud, 'Beacon: 0 / 12');
-  el('div', 'compass', null, hud);           // filled by contract 07
+
+  // Compass: arrow rotated toward the target, distance label underneath.
+  const compass = el('div', 'compass', null, hud);
+  const arrow = el('div', null, 'arrow', compass);
+  const compassLabel = el('div', null, 'clabel', compass, '');
+
+  // Win screen ---------------------------------------------------------------
   const win = el('div', 'win', null, document.body);
-  el('div', null, null, win, 'THE BEACON BURNS');
+  const winPanel = el('div', null, 'panel', win);
+  el('h2', null, null, winPanel, 'The beacon is lit');
+  const winStats = el('p', null, 'winstats', winPanel);
+  const btnContinue = el('button', 'btn-continue', null, winPanel, 'Keep exploring');
+  btnContinue.addEventListener('click', () => win.classList.remove('show'));
 
   // Stats panel (content comes from contract 08) ------------------------------
   const stats = el('div', 'stats', null, document.body);
@@ -117,7 +231,9 @@ export function createHUD({ onPlay }) {
     stats.classList.toggle('show', statsVisible);
   }
 
+  let titleOpen = true;
   btnPlay.addEventListener('click', () => {
+    titleOpen = false;
     title.style.display = 'none';
     if (onPlay) onPlay();
   });
@@ -127,9 +243,14 @@ export function createHUD({ onPlay }) {
   });
 
   let lastFpsText = '';
+  let lastAngle = null;
+
   return {
     titleEl: title,
     statsEl: stats,
+    get titleOpen() { return titleOpen; },
+    showTitle() { titleOpen = true; title.style.display = ''; },
+    hideTitle() { titleOpen = false; title.style.display = 'none'; },
     setFps(v) {
       const text = `${Math.round(v)} fps`;
       if (text !== lastFpsText) { fpsEl.textContent = text; lastFpsText = text; }
@@ -138,7 +259,40 @@ export function createHUD({ onPlay }) {
       hudShards.textContent = `Shards: ${collected} / 12`;
       hudBeacon.textContent = `Beacon: ${socketed} / 12`;
     },
-    showWin() { win.classList.add('show'); },
+    setInventory(inv) {
+      for (const s of slots) {
+        const n = inv[s.id] || 0;
+        if (n !== s.lastCount) { s.count.textContent = String(n); s.lastCount = n; }
+      }
+    },
+    setSelected(id) {
+      for (const s of slots) s.slot.classList.toggle('selected', s.id === id);
+    },
+    // angleDeg: clockwise rotation of the arrow (0 = straight ahead).
+    // mode: 'shard' or 'beacon'.
+    setCompass({ angleDeg, dist, mode }) {
+      if (lastAngle == null || Math.abs(lastAngle - angleDeg) > 0.5) {
+        arrow.style.transform = `rotate(${angleDeg.toFixed(1)}deg)`;
+        lastAngle = angleDeg;
+      }
+      compass.classList.toggle('beacon', mode === 'beacon');
+      compassLabel.textContent =
+        mode === 'beacon' ? `beacon ${Math.round(dist)}m` : `${Math.round(dist)}m`;
+    },
+    showWin({ timeText, mined, placed }) {
+      winStats.textContent = '';
+      const line1 = document.createElement('div');
+      line1.innerHTML = `Time taken: <b></b>`;
+      line1.querySelector('b').textContent = timeText;
+      const line2 = document.createElement('div');
+      line2.innerHTML = `Blocks mined: <b></b> · placed: <b></b>`;
+      const bs = line2.querySelectorAll('b');
+      bs[0].textContent = String(mined);
+      bs[1].textContent = String(placed);
+      winStats.appendChild(line1);
+      winStats.appendChild(line2);
+      win.classList.add('show');
+    },
     toggleStats,
   };
 }

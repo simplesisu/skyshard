@@ -35,14 +35,34 @@ let elapsed = 0;
 
 const view = createScene3D(THREE, world, document.getElementById('app'));
 const input = createInput(view.renderer.domElement);
-const hud = createHUD({ onPlay: () => input.lockPointer() });
+
+// --- hotbar selection ---------------------------------------------------------
+
+function selectSlot(i) {
+  const n = HOTBAR.length;
+  game.selected = HOTBAR[((i % n) + n) % n];
+  hud.setSelected(game.selected);
+}
+
+const hud = createHUD({
+  hotbar: HOTBAR,
+  onPlay: () => input.lockPointer(),
+});
+
+// Esc returns to the title screen when the pointer is not locked (the browser
+// releases the lock on Esc, which fires pointerlockchange below).
+document.addEventListener('pointerlockchange', () => {
+  if (!document.pointerLockElement && !hud.titleOpen) hud.showTitle();
+});
+
+let minedCount = 0, placedCount = 0;
 
 const game = {
   ready: false,
   fps: 0,
   world,
   player: body,
-  inventory: {},
+  inventory: { [PLANK]: 16 },   // the player starts with 16 planks
   selected: DIRT,
   shardsCollected: 0,
   shardsSocketed: 0,
@@ -68,7 +88,9 @@ const game = {
     world.setBlock(hit.x, hit.y, hit.z, AIR);
     if (id === SHARD) game.shardsCollected++;
     else game.inventory[id] = (game.inventory[id] || 0) + 1;
+    minedCount++;
     hud.setCounts(game.shardsCollected, game.shardsSocketed);
+    hud.setInventory(game.inventory);
     return hit;
   },
 
@@ -86,6 +108,8 @@ const game = {
         pz + 1 > body.z - half && pz < body.z + half) return null;
     world.setBlock(px, py, pz, id);
     game.inventory[id]--;
+    placedCount++;
+    hud.setInventory(game.inventory);
     return { x: px, y: py, z: pz };
   },
 
@@ -98,7 +122,14 @@ const game = {
     hud.setCounts(game.shardsCollected, game.shardsSocketed);
     if (game.shardsSocketed >= 12 && !game.won) {
       game.won = true;
-      hud.showWin();
+      view.lightBeacon();
+      const mins = Math.floor(elapsed / 60);
+      const secs = Math.floor(elapsed % 60);
+      hud.showWin({
+        timeText: `${mins}:${String(secs).padStart(2, '0')}`,
+        mined: minedCount,
+        placed: placedCount,
+      });
     }
     return true;
   },
@@ -109,6 +140,8 @@ const game = {
   },
 };
 window.__game = game;
+hud.setInventory(game.inventory);
+hud.setSelected(game.selected);
 
 function eyePos() { return { x: body.x, y: body.y + EYE, z: body.z }; }
 function viewDir() {
@@ -132,10 +165,14 @@ highlight.visible = false;
 view.scene.add(highlight);
 
 // Click on the canvas requests pointer lock; left button mines, right button
-// places (context menu suppressed in input.js); E sockets carried shards.
+// places (context menu suppressed in input.js); E sockets carried shards;
+// 1-5 select hotbar slots; Esc goes back to the title when not locked.
 view.renderer.domElement.addEventListener('click', () => input.lockPointer());
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') game.socket();
+  const m = /^Digit([1-5])$/.exec(e.code);
+  if (m) selectSlot(Number(m[1]) - 1);
+  if (e.code === 'Escape' && !input.state.locked && !hud.titleOpen) hud.showTitle();
 });
 
 // --- per-frame ---------------------------------------------------------------
@@ -146,9 +183,6 @@ function applyMovement() {
   if (input.isDown('KeyS')) f -= 1;
   if (input.isDown('KeyD')) r += 1;
   if (input.isDown('KeyA')) r -= 1;
-  for (let i = 0; i < 5; i++) {
-    if (input.isDown(`Digit${i + 1}`)) game.selected = HOTBAR[i];
-  }
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   let dx = -sin * f + cos * r;
   let dz = -cos * f - sin * r;
@@ -183,6 +217,12 @@ function frame(now) {
   yaw -= m.dx * 0.0022;
   pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - m.dy * 0.0022));
 
+  // Mouse wheel cycles the hotbar.
+  const wheel = input.consumeWheel();
+  if (wheel !== 0) {
+    selectSlot(HOTBAR.indexOf(game.selected) + (wheel > 0 ? 1 : -1));
+  }
+
   // Mouse buttons: left mines, right places.
   for (const btn of input.consumeClicks()) {
     if (btn === 0) game.mine();
@@ -203,6 +243,10 @@ function frame(now) {
     highlight.visible = false;
   }
 
+  // Compass: point at the nearest shard still in the world; when none are
+  // left, point at the beacon instead.
+  updateCompass();
+
   // Day/night clock: one full day = DAY_SECONDS.
   gameTime = (gameTime + dt / DAY_SECONDS) % 1;
 
@@ -215,3 +259,41 @@ function frame(now) {
   view.render();
 }
 requestAnimationFrame(frame);
+
+// --- compass -----------------------------------------------------------------
+
+// Signed angle (degrees, clockwise = right) from the camera's forward
+// direction to the target, in the XZ plane.
+function bearingDeg(tx, tz) {
+  const dx = tx - body.x, dz = tz - body.z;
+  const len = Math.hypot(dx, dz);
+  if (len < 1e-6) return 0;
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw);        // camera forward
+  const rx = Math.cos(yaw), rz = -Math.sin(yaw);         // camera right
+  const tX = dx / len, tZ = dz / len;
+  return Math.atan2(tX * rx + tZ * rz, tX * fx + tZ * fz) * 180 / Math.PI;
+}
+
+function updateCompass() {
+  let best = null, bestD = Infinity;
+  for (const p of world.shards) {
+    if (world.getBlock(p.x, p.y, p.z) !== SHARD) continue;   // already mined
+    const d = Math.hypot(p.x + 0.5 - body.x, p.z + 0.5 - body.z);
+    if (d < bestD) { bestD = d; best = p; }
+  }
+  if (best) {
+    hud.setCompass({
+      angleDeg: bearingDeg(best.x + 0.5, best.z + 0.5),
+      dist: Math.hypot(bestD, best.y + 0.5 - (body.y + EYE)),
+      mode: 'shard',
+    });
+  } else {
+    const b = world.beacon;
+    const dx = b.x + 0.5 - body.x, dz = b.z + 0.5 - body.z;
+    hud.setCompass({
+      angleDeg: bearingDeg(b.x + 0.5, b.z + 0.5),
+      dist: Math.hypot(dx, dz, b.y + 1 - (body.y + EYE)),
+      mode: 'beacon',
+    });
+  }
+}

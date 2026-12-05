@@ -1,0 +1,32 @@
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:58] "GET /index.html HTTP/1.1" 200 -
+
+
+Running 1 test using 1 worker
+
+[1/1] tests/e2e/06-play.spec.js:4:1 › mine, place, collect, socket, respawn, walk
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/render.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/mesher.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 17:52:59] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+  1 passed (3.1s)
+GATE PASS (06)

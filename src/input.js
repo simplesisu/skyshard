@@ -8,6 +8,7 @@ export function createInput(canvas) {
     dx: 0, dy: 0,               // accumulated mouse movement, consumed per frame
     clicks: [],                 // mouse button indices pressed since last consume
     mouseDown: [false, false, false],
+    wheel: 0,                   // accumulated wheel deltaY, consumed per frame
   };
 
   const GAME_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space',
@@ -33,6 +34,10 @@ export function createInput(canvas) {
   });
   window.addEventListener('mouseup', (e) => { state.mouseDown[e.button] = false; });
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('wheel', (e) => {
+    state.wheel += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
 
   return {
     state,
@@ -52,6 +57,11 @@ export function createInput(canvas) {
       const c = state.clicks.slice();
       state.clicks.length = 0;
       return c;
+    },
+    consumeWheel() {
+      const w = state.wheel;
+      state.wheel = 0;
+      return w;
     },
   };
 }
