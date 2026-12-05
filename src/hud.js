@@ -240,6 +240,7 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
   btnStats.addEventListener('click', () => toggleStats());
   window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyB') toggleStats();
+    else if (e.code === 'Escape' && statsVisible) toggleStats(false);
   });
 
   let lastFpsText = '';
@@ -249,6 +250,7 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
     titleEl: title,
     statsEl: stats,
     get titleOpen() { return titleOpen; },
+    get statsOpen() { return statsVisible; },
     showTitle() { titleOpen = true; title.style.display = ''; },
     hideTitle() { titleOpen = false; title.style.display = 'none'; },
     setFps(v) {

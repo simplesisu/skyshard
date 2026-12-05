@@ -71,11 +71,22 @@
    "tok_s": 231.7,
    "peak_tok_s": 304.3,
    "acceptance_length": 2.49
+  },
+  {
+   "id": "07",
+   "name": "hud-win",
+   "tokens": 33785,
+   "prompt_tokens": 2419437,
+   "seconds": 331,
+   "decode_seconds": 126.6,
+   "tok_s": 266.8,
+   "peak_tok_s": 555.4,
+   "acceptance_length": 2.88
   }
  ],
- "total_tokens": 134577,
- "prompt_tokens": 4940983,
- "wall_seconds": 1651,
- "mean_tok_s": 265.6,
+ "total_tokens": 168362,
+ "prompt_tokens": 7360420,
+ "wall_seconds": 1982,
+ "mean_tok_s": 265.8,
  "peak_tok_s": 922.9
 }

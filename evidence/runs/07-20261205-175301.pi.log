@@ -1,3 +1,23 @@
 Warning: No project session found with id 'skyshard-07'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Wiki isn't initialized for this repo, so skipping that. Done — final report:
+
+## Contract 07 report
+
+**Files changed** (commit `32acd8b 07: HUD and win`):
+- `src/hud.js` — rewritten: title screen (name, one-line story, controls help with `<kbd>` keys, `#btn-play` → hides title + pointer lock, `#btn-stats`), hotbar with 5 `.slot`s (block-colour swatch, key number, live inventory count, `selected` class), `#compass` (CSS-rotated arrow + distance label, beacon mode), `#win` screen ("The beacon is lit", time taken, blocks mined/placed, "Keep exploring" button), stats-panel placeholder kept for contract 08. Single accent colour: shard cyan `#5ee8e0`; system fonts only.
+- `src/input.js` — wheel delta accumulation + `consumeWheel()`.
+- `src/main.js` — 16 PLANK at start; `selectSlot` via Digit1–5 keydown and mouse wheel (replaced the unreliable per-frame key polling); compass per frame (nearest SHARD still in world, clockwise bearing from camera yaw, 3D distance; beacon mode when none left); Esc/pointer-lock-loss returns to title; mined/placed counters; on win: `view.lightBeacon()` + win stats.
+- `src/render.js` — `lightBeacon()`: 700-block-tall additive cylinder beam above the beacon, pulsing in `updateEffects`.
+
+**Gate results:**
+- `./verify.sh 07` → `GATE PASS (07)` (1 passed)
+- `./verify.sh ..07` → `GATE PASS (..07)` (3 passed)
+
+**Verified on screen** (extra scripted browser checks beyond the gate, zero console/page errors): title visible pre-play → hidden after Play; 5 slots, plank swatch `rgb(201,160,108)`, count 16; `#win` hidden initially; compass shows `46m` with `rotate(135deg)`; wheel changes `__game.selected`; forced 12-shard win shows `won=true`, win visible with headline "The beacon is lit" and "Time taken: 0:01 · Blocks mined: 12 · placed: 0"; "Keep exploring" hides the win screen; releasing pointer lock re-shows the title.
+
+**Caveats / not verified:**
+- Headless Chromium never releases pointer lock on Esc, so I verified the Esc→title path via `document.exitPointerLock()` (the `pointerlockchange` route a real browser takes); the direct-Esc-while-unlocked keydown path is implemented but wasn't exercised with a genuinely unlocked state.
+- The beacon beam's visual rendering wasn't pixel-verified (scene isn't exposed on `__game`); it's verified by code path + no errors on win.
+- The commit includes `evidence/` files that `verify.sh` itself wrote during my gate runs (I did not edit them; `git add -A` per the worker rules swept them in).

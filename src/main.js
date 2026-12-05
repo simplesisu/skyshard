@@ -8,6 +8,7 @@ import { PLAYER, step } from './physics.js';
 import { raycast } from './raycast.js';
 import { createScene3D, DAY_SECONDS } from './render.js';
 import { createHUD } from './hud.js';
+import { initStats } from './stats.js';
 import { createInput } from './input.js';
 
 const SEED = 20261205;
@@ -49,10 +50,15 @@ const hud = createHUD({
   onPlay: () => input.lockPointer(),
 });
 
+// "How this was built" panel: loads evidence/stats.json at boot so the
+// content is ready before the player opens it (contract 08).
+initStats(hud.statsEl, () => hud.toggleStats(false));
+
 // Esc returns to the title screen when the pointer is not locked (the browser
-// releases the lock on Esc, which fires pointerlockchange below).
+// releases the lock on Esc, which fires pointerlockchange below). The stats
+// panel swallows its own Escape first, so it never triggers this.
 document.addEventListener('pointerlockchange', () => {
-  if (!document.pointerLockElement && !hud.titleOpen) hud.showTitle();
+  if (!document.pointerLockElement && !hud.titleOpen && !hud.statsOpen) hud.showTitle();
 });
 
 let minedCount = 0, placedCount = 0;
@@ -172,7 +178,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') game.socket();
   const m = /^Digit([1-5])$/.exec(e.code);
   if (m) selectSlot(Number(m[1]) - 1);
-  if (e.code === 'Escape' && !input.state.locked && !hud.titleOpen) hud.showTitle();
+  if (e.code === 'Escape' && !input.state.locked && !hud.titleOpen && !hud.statsOpen) hud.showTitle();
 });
 
 // --- per-frame ---------------------------------------------------------------
