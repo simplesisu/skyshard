@@ -1,0 +1,24 @@
+Warning: No project session found with id 'skyshard-05'; creating a new session with that id.
+[CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
+Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Wiki isn't initialized for this repo, so no wiki update (not required by the contract). Done — report:
+
+## Report — Contract 05: renderer, sky and the game loop
+
+**Files changed** (all committed as `cf29cfd 05: renderer and loop`):
+- `src/main.js` (rewritten, 182 lines) — boot: `World(20261205)`, player body from `physics.js` at `world.spawn`, game loop (FPS smoothing, mouse-look, WASD/jump, physics step, fall-below-0 respawn, 240 s day clock, dirty-chunk rebuild → `clearDirty()`, camera, render), and the full `window.__game` hook (`ready`, `fps`, `chunkMeshes`, `teleport`, `lookAt`, `setTime`, plus `mine`/`place`/`socket` per the SPEC paragraph).
+- `src/render.js` (new, 336 lines) — one `MeshLambertMaterial({vertexColors:true})` mesh per non-empty chunk (146 of 256; ~207k quads, vertex colours converted sRGB→linear), inverted-sphere gradient sky shader (noon blue / deep-blue starry night / orange dawn-dusk band), sun + moon directional lights rotating with time, hemisphere light, fog tracking the horizon colour, animated fbm cloud-sea plane at y=14 with camera-relative edge fade, 12 pulsing additive shard sprites + beacon glow (no extra lights), resize handling.
+- `src/hud.js` (new, 142 lines) — `#title` (SKYSHARD, tagline, `#btn-play`, `#btn-stats`), `#hud` with `#crosshair` + `#fps`, placeholders for contract 07/08: `#hotbar` (5 `.slot`), `#hud-shards` ("Shards: 0 / 12"), `#hud-beacon`, `#compass`, `#win`, `#stats` with empty `#stats-table`. Title overlay is semi-transparent so the scene shows through (gate screenshots the canvas through it).
+- `src/input.js` (new, 56 lines) — keys (work with or without pointer lock), mouse deltas under pointer lock, click tracking, safe `requestPointerLock`.
+
+**Gate results:**
+- `./verify.sh 05` → **`GATE PASS (05)`** (1 passed, 5.7 s, first run)
+- `./verify.sh ..05` → **`GATE PASS (..05)`** — no regressions in units 01–04 or e2e 05.
+
+**Verified on screen** (beyond the gate, per the "prove it on the screen" rule — pixel-sampled real Playwright renders, zero console/page errors, 60 fps under SwiftShader):
+- Noon sky blue (75,133,225) looking up; midnight deep dark blue (3,6,20) with star pixels; dawn zenith purple (69,56,84); terrain, wood and leaves render with correct lighting; day/night frames differ.
+
+**Notes / not verified:**
+- The gate's test camera (`spawn + y6, z+20`, lookAt spawn) happens to face a tree-covered hillock after the body falls 13 blocks — that's terrain, not a rendering bug; I confirmed sky/lighting from elevated views instead.
+- I left an untracked scratch file `shot-tmp.mjs` in the repo root (my own temp screenshot script); the safety guard blocked its deletion, so please remove it or tell me to. The `evidence/` and `orchestration/` modifications are the orchestrator's gate artifacts — untouched.
+- `mine`/`place`/`socket` are implemented per the SPEC paragraph but their contract-06 semantics (glide, hotbar selection rules, win flow) may need refinement in contract 06/07.

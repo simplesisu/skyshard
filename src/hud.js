@@ -8,6 +8,7 @@ const CSS = `
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 18px; text-align: center;
   background: rgba(8, 10, 22, 0.45);
+  pointer-events: none;   /* the canvas underneath stays clickable; buttons opt back in */
 }
 #title h1 {
   margin: 0; font-size: 64px; letter-spacing: 14px; color: #fff;

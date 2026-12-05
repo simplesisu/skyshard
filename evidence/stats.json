@@ -49,11 +49,22 @@
    "tok_s": 280.3,
    "peak_tok_s": 450.0,
    "acceptance_length": 3.17
+  },
+  {
+   "id": "05",
+   "name": "render",
+   "tokens": 48207,
+   "prompt_tokens": 2233648,
+   "seconds": 247,
+   "decode_seconds": 183.1,
+   "tok_s": 263.2,
+   "peak_tok_s": 657.0,
+   "acceptance_length": 2.87
   }
  ],
- "total_tokens": 75468,
- "prompt_tokens": 1928728,
- "wall_seconds": 1241,
- "mean_tok_s": 272.9,
+ "total_tokens": 123675,
+ "prompt_tokens": 4162376,
+ "wall_seconds": 1488,
+ "mean_tok_s": 269.1,
  "peak_tok_s": 922.9
 }

@@ -13,9 +13,10 @@ import { createInput } from './input.js';
 const SEED = 20261205;
 const HOTBAR = [DIRT, STONE, PLANK, SAND, LEAF];   // slots 1-5
 const EYE = 1.6;
-const WALK_SPEED = 5;
-const JUMP_SPEED = 9.5;
+const WALK_SPEED = 5.5;
+const JUMP_SPEED = 9;
 const REACH = 6;
+const PITCH_LIMIT = (89 * Math.PI) / 180;   // +-89 deg clamp
 
 // --- world + player ---------------------------------------------------------
 
@@ -57,7 +58,7 @@ const game = {
     const dx = x - body.x, dy = y - (body.y + EYE), dz = z - body.z;
     yaw = Math.atan2(-dx, -dz);
     pitch = Math.atan2(dy, Math.hypot(dx, dz));
-    pitch = Math.max(-1.55, Math.min(1.55, pitch));
+    pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch));
   },
 
   mine() {
@@ -121,6 +122,22 @@ game.chunkMeshes = view.chunkCount;
 view.setDayNight(gameTime);
 game.ready = true;
 
+// Targeted-block highlight: a thin wireframe box drawn around the cell under
+// the crosshair.
+const highlight = new THREE.LineSegments(
+  new THREE.EdgesGeometry(new THREE.BoxGeometry(1.002, 1.002, 1.002)),
+  new THREE.LineBasicMaterial({ color: 0x101418, transparent: true, opacity: 0.85 })
+);
+highlight.visible = false;
+view.scene.add(highlight);
+
+// Click on the canvas requests pointer lock; left button mines, right button
+// places (context menu suppressed in input.js); E sockets carried shards.
+view.renderer.domElement.addEventListener('click', () => input.lockPointer());
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyE') game.socket();
+});
+
 // --- per-frame ---------------------------------------------------------------
 
 function applyMovement() {
@@ -140,6 +157,8 @@ function applyMovement() {
   body.vx = dx * WALK_SPEED;
   body.vz = dz * WALK_SPEED;
   if (input.isDown('Space') && body.onGround) body.vy = JUMP_SPEED;
+  // Holding Space while falling glides (physics caps the fall speed).
+  body.gliding = !body.onGround && input.isDown('Space') && body.vy < 0;
 }
 
 let last = performance.now();
@@ -160,14 +179,29 @@ function frame(now) {
   if (hudClock >= 0.25) { hudClock = 0; hud.setFps(game.fps); }
 
   // Mouse look (pointer lock delivers movement deltas).
-  const m = input.consumeMouse();
+  const m = input.consumeMouse();   // deltas only accumulate while locked
   yaw -= m.dx * 0.0022;
-  pitch = Math.max(-1.55, Math.min(1.55, pitch - m.dy * 0.0022));
+  pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - m.dy * 0.0022));
+
+  // Mouse buttons: left mines, right places.
+  for (const btn of input.consumeClicks()) {
+    if (btn === 0) game.mine();
+    else if (btn === 2) game.place();
+  }
 
   // Movement + physics.
   applyMovement();
   step(body, dt, isSolidAt);
   if (body.y < 0) game.teleport(world.spawn.x, world.spawn.y, world.spawn.z);  // fell off
+
+  // Highlight the block under the crosshair.
+  const target = raycast(eyePos(), viewDir(), REACH, isSolidAt);
+  if (target) {
+    highlight.position.set(target.x + 0.5, target.y + 0.5, target.z + 0.5);
+    highlight.visible = true;
+  } else {
+    highlight.visible = false;
+  }
 
   // Day/night clock: one full day = DAY_SECONDS.
   gameTime = (gameTime + dt / DAY_SECONDS) % 1;

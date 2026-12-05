@@ -15,3 +15,5 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
 - 2026-12-05 17:25 snapshot-env.sh hardened after automated security review: all copies filtered, recursive key drop in pi-model.json, credential scan aborts the snapshot. Earlier snapshot scanned: no credentials.
 - 2026-12-05 17:26 contract 02 PASS first try (pi fixed one own failure: tree canopy over a shard). 03+04 started.
 - 2026-12-05 17:45 orchestrator fix: RULES told pi to run plain ./verify.sh, which runs not-yet-built e2e gates (75 s timeout each). Added ./verify.sh ..NN, updated RULES and contracts 05-08. Telemetry peak tok/s fixed to per-request (decode_time_sum only grows at request end).
+- 2026-12-05 17:45 03, 04 PASS first try. 04 wall time (966 s) is inflated by the plain ./verify.sh bug (pi waited on unbuilt e2e gates). Contract 05 started.
+- 2026-12-05 17:50 05 PASS first try. Orchestrator screen check: evidence/screens/05-{noon,dusk,night}.png, 0 page errors, 57 fps (SwiftShader). Noted for polish: islands merge into one landmass; triangle pattern on island undersides. Removed pi's scratch file shot-tmp.mjs (pi's guard blocked deletion). 06-08 started.

@@ -2,3 +2,4 @@
 {"id": "02", "name": "world", "tokens": 20177, "prompt_tokens": 535608, "seconds": 92, "decode_seconds": 80.2, "tok_s": 251.6, "peak_tok_s": 277.6, "acceptance_length": 2.67}
 {"id": "03", "name": "mesher", "tokens": 37283, "prompt_tokens": 736245, "seconds": 153, "decode_seconds": 137.5, "tok_s": 271.2, "peak_tok_s": 792.1, "acceptance_length": 3.1}
 {"id": "04", "name": "raycast-physics", "tokens": 13101, "prompt_tokens": 420410, "seconds": 966, "decode_seconds": 46.7, "tok_s": 280.3, "peak_tok_s": 450.0, "acceptance_length": 3.17}
+{"id": "05", "name": "render", "tokens": 48207, "prompt_tokens": 2233648, "seconds": 247, "decode_seconds": 183.1, "tok_s": 263.2, "peak_tok_s": 657.0, "acceptance_length": 2.87}
