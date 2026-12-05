@@ -1,0 +1,27 @@
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/draft_vocab.py -> /draftw8/draft_vocab.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/draft_vocab_order.npy -> /draftw8/draft_vocab_order.npy
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/draft_vocab_order_special.txt -> /draftw8/draft_vocab_order_special.txt
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/w8_gemm.py -> /draftw8/w8_gemm.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/hcfuse/hcfuse.py -> /hcfuse/hcfuse.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/pov/cear.py -> /hostar/cear.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/hostll/hostar.py -> /hostar/hostar.py
+~/models/Qwen4-35B-A3B-W4A16-FP8PLE -> /models/model
+~/models/Qwen4-35B-A3B-Dflash2 -> /models/qwen4-dflash2
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/moefast/moefast.py -> /moefast/moefast.py
+~/.cache/qwen4-w4a16 -> /root/.cache
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/skinny86/plans_sm86.json -> /skinny86/plans_sm86.json
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/skinny86/plans_w8_sm86.json -> /skinny86/plans_w8_sm86.json
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/skinny86/skinny86.py -> /skinny86/skinny86.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/skinny86/w8_gemm.py -> /skinny86/w8_gemm.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/hostar_ce/cuda_communicator.py -> /usr/local/lib/python3.14/dist-packages/vllm/distributed/device_communicators/cuda_communicator.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/dflash2/build/patched/vllm/model_executor/models/config.py -> /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/config.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/qwen3_dflash2.py -> /usr/local/lib/python3.14/dist-packages/vllm/model_executor/models/qwen3_dflash2.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/hcfuse/hyperconnection.py -> /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/hyperconnection.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/skinny86/low_latency_gemm.py -> /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/low_latency_gemm.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/pov/model.py -> /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/model.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/draftw8/mtp.py -> /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/mtp.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/moefast/marlin_moe.py -> /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/fused_moe/experts/marlin_moe.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/moefast/moe_runner.py -> /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/fused_moe/runner/moe_runner.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/gdn86/qwen_gdn_linear_attn.py -> /usr/local/lib/python3.14/dist-packages/vllm/model_executor/layers/mamba/gdn/qwen_gdn_linear_attn.py
+~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/patches/qsa86/qsa.py -> /usr/local/lib/python3.14/dist-packages/vllm/models/qwen4_exp/nvidia/ops/qsa.py
+

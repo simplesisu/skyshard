@@ -1,0 +1,158 @@
+{
+ "baseUrl": "http://localhost:4000/v1",
+ "api": "openai-completions",
+ "compat": {
+  "supportsDeveloperRole": false,
+  "supportsReasoningEffort": false,
+  "thinkingFormat": "qwen-chat-template"
+ },
+ "models": [
+  {
+   "id": "Qwen3.8-27B-GGUF-MTP-200k",
+   "name": "Qwen3.8-27B UD-Q4_K_M (Unsloth v3), llama.cpp, MTP spec-decode + -sm tensor, 200000 ctx, unquantized f16 KV, vision. 71.9 code / 56.4 prose tok/s -- replaced the unbenchmarked no-drafter lane 2026-08-25.",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 200000,
+   "maxTokens": 131072,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "local-primary",
+   "name": "STABIL ROLL -- pekar alltid pa den club-3090-lane som ar bootad just nu, vilken det an ar. Kor `c3-state` for att se vilken. Pinna aldrig ett lane-namn har; de dor med topologin. Tankande pa -- ge den minst ~100 max_tokens, annars ater resonemanget budgeten och content kommer tomt.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 524288,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Fast-INT4-MTP4-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-fast (:8113). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Superfast-INT4-DFlash2-FlashInfer-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-superfast (:8104). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Ultrafast-INT4-DFlash2-FA2-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-ultrafast (:8101). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Max-FP8-MTP3-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-max (:8091). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Supermax-FP8-DFlash2-FlashInfer-147K-vLLM",
+   "name": "vllm/qwen38-27b-dual-supermax (:8107). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 147456,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-Ultramax-FP8-DFlash2-FA2-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-ultramax (:8110). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "id": "Qwen3.8-27B-NVFP4-MTP3-262K-vLLM",
+   "name": "vllm/qwen38-27b-dual-nvfp4 (:8100). V\u00e4ljs den medan en annan lane k\u00f6r byts lanen \u2014 kallstart 4-8 min.",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "contextWindow": 262144,
+   "maxTokens": 32768,
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   }
+  },
+  {
+   "i

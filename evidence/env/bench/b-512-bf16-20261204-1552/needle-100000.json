@@ -1,0 +1,8 @@
+{
+ "target_tokens": 100000,
+ "prompt_tokens": 99992,
+ "tokenize_count": 99969,
+ "wall_s": 18.99,
+ "recall": "3/3",
+ "answer": "**ALPHA:** cobalt-heron-4417\n**BRAVO:** amber-falcon-9052\n**CHARLIE:** violet-otter-3368"
+}

@@ -1,0 +1,38 @@
+{
+ "quant_method": "compressed-tensors",
+ "format": "pack-quantized",
+ "quantization_status": "compressed",
+ "config_groups": {
+  "group_0": {
+   "targets": [
+    "re:.*\\.experts\\..*"
+   ],
+   "weights": {
+    "num_bits": 4,
+    "type": "int",
+    "symmetric": true,
+    "strategy": "group",
+    "group_size": 32,
+    "dynamic": false,
+    "actorder": null,
+    "observer": "mse"
+   },
+   "input_activations": null,
+   "output_activations": null,
+   "format": "pack-quantized"
+  }
+ },
+ "ignore": [
+  "lm_head",
+  "re:.*embed_tokens.*",
+  "re:.*visual.*",
+  "re:.*linear_attn.*",
+  "re:.*self_attn.*",
+  "re:.*shared_expert.*",
+  "re:.*mlp\\.gate$",
+  "re:.*hyper_connection.*",
+  "re:.*\\.ple\\..*"
+ ],
+ "kv_cache_scheme": null,
+ "sparsity_config": {}
+}

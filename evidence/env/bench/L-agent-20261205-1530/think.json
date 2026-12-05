@@ -1,0 +1,32 @@
+{
+ "math": {
+  "ttft_s": 0.035,
+  "chunks": 135,
+  "chars": 1605,
+  "completion_tokens": 669,
+  "decode_s": 1.38,
+  "AL": 5.038,
+  "tok_s": 484.6,
+  "tail": "drain (6 h), since the net inflow rate $7/36$ beats... actually let's verify that logic — with A and B alone the rate is $10/36$, giving 3.6 h, so the drain slows 3.6 h → 5.14 h. Direction is correct."
+ },
+ "code": {
+  "ttft_s": 0.037,
+  "chunks": 1277,
+  "chars": 13815,
+  "completion_tokens": 4096,
+  "decode_s": 13.67,
+  "AL": 3.205,
+  "tok_s": 299.6,
+  "tail": "areful ordering: for start = end (length 1), pal[end][end]=True set. Good.\n\nCheck \"babad\" with DP: end=0: start=0 → len1 → best (0,1). end=1: start=0: 'b' vs 'a' no. start=1: len1. end=2: start=0: 'b'"
+ },
+ "prose": {
+  "ttft_s": 0.036,
+  "chunks": 608,
+  "chars": 5838,
+  "completion_tokens": 1396,
+  "decode_s": 6.46,
+  "AL": 2.3,
+  "tok_s": 215.9,
+  "tail": " week.\n\n**Bottom line for your notes:** RAID is why a disk failure is an inconvenience instead of an outage. Backups are why a bad Tuesday is an inconvenience instead of a career event. You need both."
+ }
+}

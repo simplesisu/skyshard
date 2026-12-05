@@ -1,0 +1,32 @@
+{
+ "math": {
+  "ttft_s": 0.032,
+  "chunks": 135,
+  "chars": 1534,
+  "completion_tokens": 687,
+  "decode_s": 1.94,
+  "AL": 5.173,
+  "tok_s": 354.4,
+  "tail": "}=\\frac{7}{7}=1$ ✓ — exactly one full tank.\n\nNote also that the answer is less than 6 h, as it must be (pipe A alone would take 6 h, and adding B speeds things up more than the drain slows them down)."
+ },
+ "code": {
+  "ttft_s": 0.044,
+  "chunks": 1227,
+  "chars": 14307,
+  "completion_tokens": 4096,
+  "decode_s": 18.13,
+  "AL": 3.344,
+  "tok_s": 225.9,
+  "tail": "expansion\n    # runs to the ends, i.e. a genuinely quadratic workload.\n    for length in (0, 1, 2, 500, 2000):\n        s = \"a\" * length\n        assert longest_palindrome(s) == s\n\n\ndef test_performance"
+ },
+ "prose": {
+  "ttft_s": 0.028,
+  "chunks": 645,
+  "chars": 6480,
+  "completion_tokens": 1514,
+  "decode_s": 9.38,
+  "AL": 2.356,
+  "tok_s": 161.3,
+  "tail": "scratch machine\" on the calendar and let the automation prove it works.\n\n**Takeaway:** RAID keeps you *available*. Backups keep you *recoverable*. You need both, and neither substitutes for the other."
+ }
+}

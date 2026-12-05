@@ -1,0 +1,12 @@
+Linux 7.0.0-43-generic x86_64
+Ubuntu 26.04.1 LTS
+CPU(s):                                  32
+Model name:                              AMD Ryzen 9 9950X 16-Core Processor
+CPU(s) scaling MHz:                      73%
+               total        used        free      shared  buff/cache   available
+Mem:             122          82           4          65         102          40
+Docker version 29.9.1, build dfc520d
+cli-version: 1.20.1
+v22.22.1
+pi 1.8.0
+Version 1.65.2
