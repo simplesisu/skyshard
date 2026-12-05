@@ -1,3 +1,19 @@
 Warning: No project session found with id 'skyshard-08'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+## Report — Contract 08: build stats panel
+
+**Files changed**
+- `src/stats.js` (new) — fetches `./evidence/stats.json` with `cache: 'no-store'`, never writes it. Renders into `#stats`: headline "Built by a local model", meta grid (model, quant, engine, hardware, power, agent, contract count), big numbers for total tokens (`toLocaleString('en-US')`), mean/peak tok/s and wall time in minutes, an inline SVG bar chart of decode tok/s per contract above `<table id="stats-table">` with one tbody row per contract (id, name, tokens, decode tok/s, peak tok/s, minutes), and a Close button. Missing/malformed/unfetchable file → shows "No build stats yet", no throw.
+- `src/hud.js` — Escape now closes the stats panel when open; exposes `statsOpen`.
+- `src/main.js` — calls `initStats(hud.statsEl, close)` at boot; the Esc→title and pointerlockchange handlers skip while the stats panel is open.
+
+**Verified**
+- `./verify.sh 08` → `GATE PASS (08)` (1 test: panel hidden initially, opens via `#btn-stats`, contains model/hardware/tok-s/`168,362`, 7 tbody rows, Escape hides, KeyB re-shows, zero page/console errors).
+- `./verify.sh ..08` → `GATE PASS (..08)` (4 passed, no regressions).
+- Committed as `9ca0c07 08: build stats panel`.
+
+**Not verified**
+- The missing-file "No build stats yet" path by hand — `evidence/stats.json` exists and I must not touch `evidence/`; the catch/`res.ok` branches cover it in code but weren't exercised against a 404.
+
+Note: `git add -A` also picked up orchestrator-generated files (`evidence/runs/*`, `evidence/gpu-build.csv`) that were untracked in the tree — per the contract's commit instruction I committed everything; they are evidence artifacts, not my edits.

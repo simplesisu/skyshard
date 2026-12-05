@@ -117,3 +117,11 @@ Camera (eye) = player feet + 1.6. `lookAt` aims the camera; `mine`/`place` cast 
 direction with reach 6 blocks. `place` puts the block in the air cell in front of the hit face (hit + normal),
 refuses if that cell overlaps the player, and uses one item from the inventory. `teleport` sets position and zeroes
 velocity. The stats panel prints `total_tokens` formatted with `toLocaleString('en-US')` (e.g. `123,456`).
+
+## Polish additions (contracts 09-10)
+- Islands: at least 8 separate islands (4-connected land columns >= 40), the largest <= 35% of all land, land share
+  12-55% of the map, the start island >= 300 columns, shards spread over >= 6 islands. Gaps are crossed by gliding
+  or by bridging with blocks.
+- `__game.particles` = live particle count (mining bursts, expire within 2 s); `__game.sfx` = number of sound
+  effects played (WebAudio, synthesized, no audio files); `__game.camera` = the THREE camera (FOV widens while gliding).
+- The stats panel fits the viewport at 320/768/1440 px wide and scrolls inside itself; the page never scrolls sideways.

@@ -5,3 +5,4 @@
 {"id": "05", "name": "render", "tokens": 48207, "prompt_tokens": 2233648, "seconds": 247, "decode_seconds": 183.1, "tok_s": 263.2, "peak_tok_s": 657.0, "acceptance_length": 2.87}
 {"id": "06", "name": "play", "tokens": 10902, "prompt_tokens": 778607, "seconds": 163, "decode_seconds": 47.1, "tok_s": 231.7, "peak_tok_s": 304.3, "acceptance_length": 2.49}
 {"id": "07", "name": "hud-win", "tokens": 33785, "prompt_tokens": 2419437, "seconds": 331, "decode_seconds": 126.6, "tok_s": 266.8, "peak_tok_s": 555.4, "acceptance_length": 2.88}
+{"id": "08", "name": "stats", "tokens": 9643, "prompt_tokens": 541096, "seconds": 58, "decode_seconds": 35.0, "tok_s": 275.2, "peak_tok_s": 562.0, "acceptance_length": 2.9}
