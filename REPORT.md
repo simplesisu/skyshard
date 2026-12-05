@@ -1,6 +1,6 @@
 # Skyshard: a voxel game written by a local 35B model on two RTX 3090s
 
-Every line of game code (`src/`, `index.html`, 2,466 lines across 13 modules) was written by **pi** (a coding agent)
+Every line of game code (`src/`, `index.html`, `sw.js`, manifest, icon generator) was written by **pi** (a coding agent)
 running on **Qwen4-35B-A3B**, served locally by vLLM on 2x RTX 3090. A frontier model (Claude) acted only as the
 orchestrator. It wrote the spec, 10 contracts and the test gates, and checked the result on screen. It wrote no game code.
 
@@ -11,20 +11,20 @@ You stand on a floating island above a cloud sea. Twelve glowing sky shards lie 
 Mine them, glide or bridge between islands, and socket them into the beacon on your start island. Features: seeded
 procedural islands, greedy meshing with ambient occlusion, voxel raycasting, AABB physics with gliding, a day/night
 cycle with a shader sky and an animated cloud sea, mining particles, synthesized WebAudio sound, a HUD with a compass
-and hotbar, and a win screen. Press `B` in game to see the build telemetry. It is plain ES modules and three.js with
+and hotbar, a win screen, an installable offline PWA, and touch controls for phones (virtual joystick, drag to look, action buttons). Press `B` in game to see the build telemetry. It is plain ES modules and three.js with
 no build step, and it runs at 60 fps even in software WebGL.
 
 ## Build numbers (measured on the serving lane's /metrics, not estimated)
 
 | | |
 |---|---|
-| Contracts | 10, **all passed their gate on the first orchestrator run** |
-| Tokens generated | **291,311** |
-| Prompt tokens processed | 13.0 M (agent context re-sent each turn; mostly prefix-cache hits) |
-| Mean decode speed during the build | **255 tok/s** (real agent traffic: tool calls, reasoning, code) |
+| Contracts | 12. 11 passed their gate on the first orchestrator run; contract 12 failed only because of a bug in the orchestrator's test, which pi reported instead of editing the test |
+| Tokens generated | **378,508** |
+| Prompt tokens processed | 19.7 M (agent context re-sent each turn; mostly prefix-cache hits) |
+| Mean decode speed during the build | **252 tok/s** (real agent traffic: tool calls, reasoning, code) |
 | Peak single-request decode | **923 tok/s** (DFlash2 speculative decoding on repetitive code) |
-| Wall time | 44 min total. 16 min of that is contract 04, where pi waited on not-yet-built browser tests because of an orchestrator rule bug (see build log) |
-| Tests | 26 unit + 8 browser (Playwright) tests, all green |
+| Wall time | 52 min total. 16 min of that is contract 04, where pi waited on not-yet-built browser tests because of an orchestrator rule bug (see build log) |
+| Tests | 26 unit + 14 browser (Playwright) tests incl. Pixel 7 touch emulation and offline boot, all green |
 | GPU power while busy | GPU0 197 W avg (cap 200), GPU1 301 W avg (cap 320); max temp 77 °C |
 
 | # | contract | tokens | decode tok/s | peak tok/s | spec. acceptance length | wall s |
@@ -39,6 +39,8 @@ no build step, and it runs at 60 fps even in software WebGL.
 | 08 | build stats panel | 9,643 | 275.2 | 562.0 | 2.90 | 58 |
 | 09 | separate floating islands | 51,475 | 241.7 | 488.3 | 2.69 | 252 |
 | 10 | particles, sound, glide feel | 61,831 | 237.6 | 632.8 | 2.81 | 347 |
+| 11 | installable offline PWA | 30,320 | 284.1 | 899.2 | 3.06 | 149 |
+| 12 | touch controls, mobile layout | 56,877 | 225.9 | 505.6 | 2.61 | 329 |
 
 Decode tok/s = Δ`vllm:generation_tokens_total` / Δ`vllm:request_decode_time_seconds_sum` over the contract.
 Peak = the same ratio for a single request (pi sends one request at a time). Raw 2 s samples: `evidence/runs/*.csv`.
@@ -72,7 +74,7 @@ Peak = the same ratio for a single request (pi sends one request at a time). Raw
 2. `tools/run-contract.sh NN` runs `pi -p` against the gateway role `local-primary`, records lane metrics, then runs
    the gate independently. The full pi transcript for every contract is in `evidence/runs/NN-*.pi.log`.
 3. The orchestrator checks the running game in headless Chromium (screenshots in `evidence/screens/`) and writes
-   follow-up contracts for defects the gates did not catch. Contracts 09 and 10 came from that review: the islands
+   follow-up contracts for defects the gates did not catch. Contracts 09-10 came from that review, 11-12 from the operator asking for PWA + mobile: the islands
    merged into one landmass, and the stats panel was clipped.
 4. Every orchestrator intervention is logged with its reason in `orchestration/BUILDLOG.md`.
 
