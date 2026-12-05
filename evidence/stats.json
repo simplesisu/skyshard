@@ -159,11 +159,22 @@
    "tok_s": 240.4,
    "peak_tok_s": 1335.0,
    "acceptance_length": 2.79
+  },
+  {
+   "id": "15",
+   "name": "updraft-clear",
+   "tokens": 69920,
+   "prompt_tokens": 2509353,
+   "seconds": 371,
+   "decode_seconds": 288.5,
+   "tok_s": 242.4,
+   "peak_tok_s": 470.7,
+   "acceptance_length": 2.71
   }
  ],
- "total_tokens": 568916,
- "prompt_tokens": 38533305,
- "wall_seconds": 4790,
- "mean_tok_s": 248.1,
+ "total_tokens": 638836,
+ "prompt_tokens": 41042658,
+ "wall_seconds": 5161,
+ "mean_tok_s": 247.5,
  "peak_tok_s": 1335.0
 }

@@ -1,3 +1,32 @@
 Warning: No project session found with id 'skyshard-15'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+The two evidence files are the orchestrator's live append-only run logs (they keep growing after my commit) — I leave those untouched per the record rules. My work is committed.
+
+## Report
+
+**Files changed**
+- `src/world.js` — rewrote updraft placement in `_placeUpdrafts`:
+  - Built an exact occupancy grid (terrain from `_column`, tree trunks/canopies replicating `_tree` including spill into neighbouring columns, beacon + shard blocks) over the sampled area, y 24..110 — outside that band nothing solid can exist, so grid-clear ⇔ world-clear.
+  - `columnClear` replicates the gate's sampling exactly (cells `floor(px+dx), floor(pz+dz)` for dx²+dz² ≤ r², y from `ceil(y0)` to `y1+3`): zero solid cells within 1.5 of the axis, ≤ 2 % over the full radius, with early exit.
+  - Candidates now sit in the gap at fractional positions plus fixed edge offsets (5 and 9 blocks out from the lower island's edge cell), and are sized to their gap: `y0` either edge-hugging (surface+1/+2 when the axis is within r of the island's columns — the only heights that leave that island's own columns clear) or glide-in style (highest base a glide from the lower island's edge can reach, i.e. a few blocks below its surface); `y1 = max(exit-need, y0+9)` capped at `min(y0+64, 125)`. Anything hitting terrain, an underside or a tree is rejected; pairs that cannot be bridged chain through intermediate islands via the existing BFS greedy. The <4 top-up now also draws only from cleared, gap-sized candidates.
+- `sw.js` — VERSION `'3'` → `'4'`.
+- Commit `d048c86 15: flyable updrafts` also swept the orchestrator's pending `evidence/`/`orchestration/` log appends, following the precedent of commit `c5656ee` (14).
+
+**Gate results**
+- `./verify.sh 15` → `GATE PASS (15)`
+- `./verify.sh 14` → `GATE PASS (14)` (unit + browser e2e: teleport-into-column rises, visual count matches)
+- `./verify.sh ..15` → `GATE PASS (..15)` (19 e2e + all unit tests)
+
+**Updrafts per seed / tallest column** (measured with the gate's own clearance sampling)
+| seed | updrafts | span range | tallest column |
+|---|---|---|---|
+| 20261205 | 16 | 17..63 | (6.7, −73.6), y 61..124, span 63 |
+| 1337 | 16 | 16..64 | (−63.1, 78.4), y 51..115, span 64 |
+| 42 | 15 | 23..64 | (−51.8, −46.8), y 60..124, span 64 |
+
+No column exceeds span 64; core (≤1.5 of axis) is solid-free everywhere; worst full-radius solid fraction is 0.37 % (12 cells), far under the 2 % budget. The old bug column (−9.5, −38.5, y 24..125 through an island at y 86) no longer exists — no axis sits under terrain in any test seed.
+
+**Verified:** gates 14, 15 and the full `..15` regression (incl. real-browser e2e with physics); placement determinism (seeded, same code path in node and browser). World construction cost rose from ~200 ms to ~300–430 ms per seed (occupancy grid build) — e2e boot well within timeouts.
+
+**Not verified:** I did not run a full bot playthrough of the new columns (the orchestrator's playtest tooling owns that); chaining behaviour is only proven indirectly through gate 14's reachability assertions. The two still-growing `evidence/` run-log appends after my commit are intentionally left uncommitted.

@@ -1,4 +1,10 @@
-18:23:27 [bot] islands 17, edges 291, updrafts 11
-18:24:29 [bot] shard at -32,87,-32: updraft did not lift, at -8.7,78.2,-36.8
-18:24:32 final state: updraft did not lift
-18:24:33 page errors: []
+18:46:51 [bot] islands 17, edges 101, updrafts 16
+18:46:51 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:46:51 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:46:51 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4
+18:47:14 [bot]   leg glide at -53.5,106.6,30.7 isl -1 -> -46.5,33.5,97.0 isl 12
+18:47:54 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -46.5,29.5,97.0 isl 12
+18:47:54 [bot]   walk: not on that island; replanning (try 2)
+18:47:54 [bot]   leg walk at 0.0,74.0,0.0 isl 9 -> -14.5,9.5,74.0 isl 9
+18:47:55 [bot]   leg toUpdraft at -14.5,74.0,9.5 isl 9 -> updraft
+18:47:55 [bot]   leg to updraft (-55,32 y0 43 y1 105) from y 74.0, dist 46.1, model arrival y 44.4

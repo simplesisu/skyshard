@@ -1,0 +1,29 @@
+TAP version 13
+# Subtest: updraft columns are open sky and sized to their gap (seed 20261205)
+ok 1 - updraft columns are open sky and sized to their gap (seed 20261205)
+  ---
+  duration_ms: 421.284553
+  type: 'test'
+  ...
+# Subtest: updraft columns are open sky and sized to their gap (seed 1337)
+ok 2 - updraft columns are open sky and sized to their gap (seed 1337)
+  ---
+  duration_ms: 355.87027
+  type: 'test'
+  ...
+# Subtest: updraft columns are open sky and sized to their gap (seed 42)
+ok 3 - updraft columns are open sky and sized to their gap (seed 42)
+  ---
+  duration_ms: 334.425807
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1201.376454
+GATE PASS (15)

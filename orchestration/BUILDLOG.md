@@ -32,3 +32,11 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
   (bot weakness: it now digs through obstacles like a player). Run 2 found game bug G1: updraft columns pass through
   islands (y0 24 .. y1 125), the player hits an island underside. Gate 14 was too weak (distances only): orchestrator
   gap, not a worker fault. Gate 15 written (fails before the fix); contract 15 started.
+- 2026-12-05 19:48 15 PASS (69,920 tokens). Full gate: 32 unit + 19 browser tests green.
+  Orchestrator bot playthrough (scratchpad script, not part of the repo; key and mouse events, real physics for every
+  flight between islands; walking inside one island is a teleport, checked to stay on the same island). Best run (6):
+  6 updraft rides and 5 glide landings, 4 of 12 shards mined, one full round trip home, beacon 3/12 socketed at 150 s,
+  0 page errors. The run then stopped on a bot routing gap (its model has no path from island 13 to island 18; gate 14
+  says there is one). Run 8 landed on an island rim and slid off. Both are bot limits, not proven game bugs; not
+  investigated further on the operator's instruction (wrap up; only pi codes and debugs).
+  Open for a next round: a full 12-shard bot win, a human playtest on a phone, HTTPS install over the tailnet.
