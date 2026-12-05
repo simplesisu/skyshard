@@ -1,0 +1,15 @@
+start comp 9 big ids 18 927
+islands 18 start top 81 glide-reachable from start (no building) 1
+shard 0 y=87 island top 94 glide-reachable=false gap-to-start=8 rise-to-start=0
+shard 1 y=57 island top 64 glide-reachable=false gap-to-start=63 rise-to-start=17
+shard 2 y=93 island top 100 glide-reachable=false gap-to-start=102 rise-to-start=0
+shard 3 y=88 island top 95 glide-reachable=false gap-to-start=67 rise-to-start=0
+shard 4 y=76 island top 83 glide-reachable=false gap-to-start=21 rise-to-start=0
+shard 5 y=90 island top 97 glide-reachable=false gap-to-start=83 rise-to-start=0
+shard 6 y=88 island top 95 glide-reachable=false gap-to-start=98 rise-to-start=0
+shard 7 y=67 island top 74 glide-reachable=false gap-to-start=56 rise-to-start=7
+shard 8 y=78 island top 84 glide-reachable=false gap-to-start=53 rise-to-start=0
+shard 9 y=67 island top 74 glide-reachable=false gap-to-start=65 rise-to-start=7
+shard 10 y=58 island top 65 glide-reachable=false gap-to-start=75 rise-to-start=16
+shard 11 y=61 island top 68 glide-reachable=false gap-to-start=73 rise-to-start=13
+blocks needed to pillar back up for all 12 (upper bound, mined blocks are free): 60

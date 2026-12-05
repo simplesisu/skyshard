@@ -141,3 +141,16 @@ velocity. The stats panel prints `total_tokens` formatted with `toLocaleString('
   `#btn-play` starts the game without pointer lock in touch mode. `__game.yaw` / `__game.pitch` expose the camera angles.
 - `#rotate-hint` is visible only on touch devices in portrait. Desktop shows no touch UI.
 - Mobile performance: devicePixelRatio capped at 1.5 on touch devices, fog/draw distance reduced.
+
+## Playtest fixes (contracts 13-14)
+- The BEACON block cannot be mined (`mine()` returns null when the hit is the beacon).
+- Mouse clicks only act (mine/place/lock) while playing: never while `#title`, `#stats` or `#win` is open. Only
+  `#btn-play` (or a click on the canvas while no overlay is open) requests pointer lock.
+- Pointer-lock mouse events with |movementX| or |movementY| > 250 are ignored (Chrome lock spike).
+- Touch button labels fit inside their buttons.
+- Updrafts: `world.updrafts` = array of `{ x, z, y0, y1, r }` (deterministic per seed), `world.updraftAt(x, y, z)` =
+  lift strength (> 0 inside the column: horizontal distance <= r and y0 <= y <= y1 + 2, else 0). While airborne
+  and gliding inside one, the player rises (vy = +8, capped so feet stay <= y1 + 3). Placed so that, with glide ratio
+  5.5:3, every shard island can be reached from the start island and the start island reached back from every shard
+  island (see `tests/unit/14-traverse.test.js`). Visual: a translucent swirling particle column per updraft, visible
+  from far away; `__game.updraftVisuals` = number of updraft visuals. A soft whoosh sound when entering one.

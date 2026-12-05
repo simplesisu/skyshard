@@ -1,0 +1,20 @@
+{
+ "titleClickMined": false,
+ "titleStillOpen": true,
+ "pointerLockedBehindTitle": true,
+ "titleHiddenAfterPlay": true,
+ "firstClickMined": false,
+ "walk2s": 6.2,
+ "jumpHeight": 1.2,
+ "glideFall": 2.99,
+ "glideHoriz": 5.49,
+ "glideFov": 87.99547696604665,
+ "beaconMineable": true,
+ "beaconInInventory": 1,
+ "placeWithZero": null,
+ "respawnY": 74,
+ "stressMs": 3029,
+ "heapGrowthMB": 0,
+ "fpsAfter": 60,
+ "errors": []
+}
