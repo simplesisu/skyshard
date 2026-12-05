@@ -1,0 +1,35 @@
+TAP version 13
+# Subtest: block ids
+ok 1 - block ids
+  ---
+  duration_ms: 0.727119
+  type: 'test'
+  ...
+# Subtest: BLOCKS table
+ok 2 - BLOCKS table
+  ---
+  duration_ms: 0.153277
+  type: 'test'
+  ...
+# Subtest: isSolid
+ok 3 - isSolid
+  ---
+  duration_ms: 0.063469
+  type: 'test'
+  ...
+# Subtest: noise deterministic, seeded, bounded, continuous
+ok 4 - noise deterministic, seeded, bounded, continuous
+  ---
+  duration_ms: 5.253207
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 84.366062
+GATE PASS (01)

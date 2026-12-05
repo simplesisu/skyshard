@@ -1,3 +1,16 @@
 Warning: No project session found with id 'skyshard-01'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Done.
+
+**Files created:**
+- `src/blocks.js` — ids AIR..PLANK, `BLOCKS` table (10 entries, distinct colors, SHARD/BEACON emissive), `isSolid(id)`
+- `src/noise.js` — `createNoise(seed)` → `{noise2, noise3}`, mulberry32-shuffled permutation table, standard simplex 2D/3D, outputs in [-1,1], no `Math.random`
+- `index.html` — dark background, `#app`, import map `{"imports":{"three":"./vendor/three.module.js"}}`, module script for `./src/main.js`
+- `src/main.js` — imports `three` only, no logging
+
+**Gate:** `./verify.sh 01` → `GATE PASS (01)` (4/4 unit tests pass: ids, BLOCKS table, isSolid, noise determinism/seededness/range/continuity)
+
+**Commit:** `2860304 01: blocks, noise, page shell` (note: `git add -A` also swept in untracked orchestrator files under `evidence/env/`, `evidence/runs/`, `tools/` that were left uncommitted from the setup commit — per contract step 5, nothing was edited, just committed.)
+
+**Not verified:** rendered page in a real browser — the Playwright chromium headless shell isn't installed (`npx playwright install` would be needed), and contract 01 has no e2e gate anyway. The later e2e gates (05–08) will need that install; also the full `./verify.sh` currently fails on contracts 02/03/04 whose modules don't exist yet, as expected at this stage.
