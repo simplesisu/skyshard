@@ -16,11 +16,22 @@
    "tok_s": 404.7,
    "peak_tok_s": 741.9,
    "acceptance_length": 4.25
+  },
+  {
+   "id": "02",
+   "name": "world",
+   "tokens": 20177,
+   "prompt_tokens": 535608,
+   "seconds": 92,
+   "decode_seconds": 80.2,
+   "tok_s": 251.6,
+   "peak_tok_s": 260.3,
+   "acceptance_length": 2.67
   }
  ],
- "total_tokens": 4907,
- "prompt_tokens": 236465,
- "wall_seconds": 30,
- "mean_tok_s": 405.5,
+ "total_tokens": 25084,
+ "prompt_tokens": 772073,
+ "wall_seconds": 122,
+ "mean_tok_s": 271.8,
  "peak_tok_s": 741.9
 }

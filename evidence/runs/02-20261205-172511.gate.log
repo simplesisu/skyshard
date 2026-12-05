@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: constants
+ok 1 - constants
+  ---
+  duration_ms: 1.311421
+  type: 'test'
+  ...
+# Subtest: chunk array and bounds
+ok 2 - chunk array and bounds
+  ---
+  duration_ms: 1.221443
+  type: 'test'
+  ...
+# Subtest: deterministic
+ok 3 - deterministic
+  ---
+  duration_ms: 37.376784
+  type: 'test'
+  ...
+# Subtest: floating islands: solids only between y 24 and 110, islands exist
+ok 4 - floating islands: solids only between y 24 and 110, islands exist
+  ---
+  duration_ms: 57.055892
+  type: 'test'
+  ...
+# Subtest: spawn, beacon, shards
+ok 5 - spawn, beacon, shards
+  ---
+  duration_ms: 0.367266
+  type: 'test'
+  ...
+# Subtest: setBlock + dirty
+ok 6 - setBlock + dirty
+  ---
+  duration_ms: 5.326345
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 196.093521
+GATE PASS (02)

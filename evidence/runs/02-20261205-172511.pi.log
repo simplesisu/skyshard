@@ -1,3 +1,22 @@
 Warning: No project session found with id 'skyshard-02'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+## Report
+
+**Files changed:** `src/world.js` (new, ~250 lines). Committed as `a174035 02: world generation`.
+
+**Implementation:**
+- `CHUNK`, `WORLD`, `chunkIndex` exactly per spec; chunks in a `Map` keyed `"cx,cy,cz"`, generated lazily in `getChunk` (stored before generation so tree canopies crossing chunk borders can re-enter safely).
+- `_column(x, z)` pure terrain function: island mask = `noise2(x/90, z/90)` + centre bonus (`1 - dist/110`) so the start island always exists; top height 55–95 from a second 2D octave; thickness from mask (tapers to nothing at edges → carrot); underside wobbled with `noise3`; clamped to y ∈ [24, 110]. Layers: GRASS top, 3 DIRT, STONE below; SAND top on thin edges.
+- Trees: per-column hash, ~1/120 of grass columns, never within 6 of spawn; WOOD trunk 4–6 high, LEAF blob radius 2 (writes only into air, never overwrites trunks).
+- Landmarks in constructor: spawn = first grass column searching outward from (0,0), feet one above surface; BEACON set 4–6 blocks from spawn via `setBlock`; 12 SHARDs from a seeded-shuffled multi-resolution grid scan (64→1), each ≥24 blocks (3D) from all others, ≥12 from spawn, ≥2 from any tree column, resting on the surface top; `clearDirty()` at the end.
+- `setBlock` no-ops outside WORLD and records the chunk key in a dirty `Set`.
+
+**Gate results:**
+- `./verify.sh 02` → **GATE PASS (02)** (6/6 tests)
+- `./verify.sh 01` → **GATE PASS (01)** (4/4 tests, no regression)
+- Perf: full 8×4×8-chunk world generates in **23–42 ms** across 5 seeds (budget 4 s).
+
+**One fix during development:** the first run failed "open sky above shard" — a neighbouring tree's radius-2 canopy spilled into a shard column; fixed by excluding candidates within 2 blocks of any tree column.
+
+**Not done / notes:** the codebase wiki isn't initialized for this repo (`wiki_ingest` refused), so no wiki update; later contracts (mesher etc.) don't exist yet, so only gates 01/02 were run — that's the intended order.
