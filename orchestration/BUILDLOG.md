@@ -27,3 +27,8 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
   150 mine/place cycles (no heap growth, 60 fps) OK. Defects: B1 beacon mineable (game unwinnable), B2 title-background
   click locks the pointer behind the title, mobile SOCKET label overflow, D1 no island reachable from the start by
   gliding (core loop broken). Gates 13 and 14 written; both fail before the fix (checked). Contracts 13-14 started.
+- 2026-12-05 19:25 13 PASS, 14 PASS (175k tokens, the hardest contract). Orchestrator bot playthrough (real key and
+  mouse events, real physics, no teleport; scratchpad bot -> evidence/playtest/bot.log): run 1 stuck on a tree trunk
+  (bot weakness: it now digs through obstacles like a player). Run 2 found game bug G1: updraft columns pass through
+  islands (y0 24 .. y1 125), the player hits an island underside. Gate 14 was too weak (distances only): orchestrator
+  gap, not a worker fault. Gate 15 written (fails before the fix); contract 15 started.

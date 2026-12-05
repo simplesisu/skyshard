@@ -3,7 +3,7 @@
 // cache-first for app files, network-first for evidence/stats.json;
 // old caches removed on activate. Bump VERSION to invalidate everything.
 
-const VERSION = '3';
+const VERSION = '4';
 const CACHE = `skyshard-${VERSION}`;
 const STATS_URL = 'evidence/stats.json';
 

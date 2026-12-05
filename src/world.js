@@ -88,10 +88,71 @@ export class World {
     //    trees and landmarks sit above it and never count as ground.
     const N = 256, off = 128;
     const top = new Int16Array(N * N).fill(-1);
+    // Occupancy grid (contract 15): the exact solid map of the sampled area
+    // — terrain, trees, landmarks — for y 24..110. Nothing solid exists
+    // outside that band (terrain is clamped to Y_MIN..Y_MAX, tree canopies
+    // peak below 110, getBlock returns AIR beyond the world bounds), so a
+    // column that is clear here is clear in the generated world.
+    const GY0 = 24, GY1 = 110;
+    const occ = new Uint8Array(N * N * (GY1 - GY0 + 1));
+    const occIndex = (x, y, z) => (x + off) + (z + off) * N + (y - GY0) * N * N;
+    const inGrid = (x, y, z) =>
+      x >= -off && x < off && z >= -off && z < off && y >= GY0 && y <= GY1;
+    const mark = (x, y, z) => { if (inGrid(x, y, z)) occ[occIndex(x, y, z)] = 1; };
+    const solidAt = (x, y, z) => (inGrid(x, y, z) ? occ[occIndex(x, y, z)] : 0);
+    // Contract 15 clearance, replicating the gate's sampling exactly: the
+    // cells (floor(px+dx), floor(pz+dz)) for dx²+dz² <= r², y from
+    // ceil(y0) to y1+3. The player body (0.6 wide) must rise through the
+    // centre: no solid cell within 1.5 of the axis, and at most 2 % solid
+    // cells over the whole radius.
+    const columnClear = (px, pz, y0, y1, r) => {
+      const budget = 0.02 * (2 * r + 1) ** 2 * (y1 + 3 - y0);
+      let blocked = 0;
+      const yLo = Math.ceil(y0), yHi = y1 + 3;
+      for (let dx = -r; dx <= r; dx++) for (let dz = -r; dz <= r; dz++) {
+        if (dx * dx + dz * dz > r * r) continue;
+        const x = Math.floor(px + dx), z = Math.floor(pz + dz);
+        const isCore = Math.hypot(x + 0.5 - px, z + 0.5 - pz) <= 1.5;
+        for (let y = yLo; y <= yHi; y++) {
+          if (!solidAt(x, y, z)) continue;
+          if (isCore || ++blocked > budget) return false;
+        }
+      }
+      return true;
+    };
+    const trunkH = new Int8Array(N * N);
     for (let x = 0; x < N; x++) for (let z = 0; z < N; z++) {
-      const info = this._column(x - off, z - off);
-      top[x + z * N] = info ? info.top : -1;
+      const wx = x - off, wz = z - off;
+      const info = this._column(wx, wz);
+      const ti = x + z * N;
+      top[ti] = info ? info.top : -1;
+      if (!info) continue;
+      for (let y = info.bottom; y <= info.top; y++) mark(wx, y, wz);
+      if (this._isTreeCol(wx, wz, info)) {
+        trunkH[ti] = 4 + Math.floor(hash01(wx, wz, this.seed ^ 0x77c3) * 3);
+      }
     }
+    // Trees: trunk and leaf blob exactly as _tree() writes them, including
+    // canopies that spill into neighbouring columns (onlyAir never skips a
+    // solid cell, so the union of tree cells is exact).
+    const leafOff = [];
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+      const rem = 5 - dx * dx - dz * dz;
+      if (rem >= 0) leafOff.push([dx, dz, Math.floor(Math.sqrt(rem))]);
+    }
+    for (let ti = 0; ti < N * N; ti++) {
+      const th = trunkH[ti];
+      if (!th) continue;
+      const wx = (ti % N) - off, wz = ((ti / N) | 0) - off;
+      const t0 = top[ti];
+      for (let y = t0 + 1; y <= t0 + th; y++) mark(wx, y, wz);
+      const cy = t0 + th;
+      for (const [dx, dz, m] of leafOff)
+        for (let y = cy - m; y <= cy + m; y++) mark(wx + dx, y, wz + dz);
+    }
+    // Landmarks: beacon and shards are single solid blocks on the surface.
+    mark(this.beacon.x, this.beacon.y, this.beacon.z);
+    for (const p of this.shards) mark(p.x, p.y, p.z);
     const comp = new Int32Array(N * N).fill(-1), isl = [];
     for (let i = 0; i < N * N; i++) if (top[i] >= 0 && comp[i] < 0) {
       const id = isl.length, cells = [], st = [i]; comp[i] = id;
@@ -173,13 +234,17 @@ export class World {
 
     // 4. Candidate columns: for each ordered island pair (A, B), positions
     //    between A's edge cell facing B and B's edge cell facing A.
-    //    Escalation levels add finer placements along the gap.
+    //    Escalation levels add finer placements along the gap; every anchor
+    //    also gets positions a fixed few blocks out from A's edge, so a
+    //    column sits next to the lower island's edge where the player can
+    //    glide into it (contract 15).
     const R_COL = 4;                     // column radius (gate allows 2..6)
     const LEVELS = [
       { ts: [0.5] },
       { ts: [0.3, 0.5, 0.7] },
-      { ts: [0.2, 0.35, 0.5, 0.65, 0.8] },
+      { ts: [0.12, 0.2, 0.28, 0.36, 0.5, 0.64, 0.72, 0.8, 0.88] },
     ];
+    const EDGE_OFFS = [5, 9];            // blocks out from the edge cell
     const anchors = [];
     for (let ai = 0; ai < isle.length; ai++) for (let bi = 0; bi < isle.length; bi++) {
       if (ai === bi) continue;
@@ -204,35 +269,37 @@ export class World {
         const A = isle[anc.ai], B = isle[anc.bi];
         const ax = A.xs[anc.ca], az = A.zs[anc.ca];
         const bx = B.xs[anc.cb], bz = B.zs[anc.cb];
-        for (const t of ts) {
-          const px = ax + (bx - ax) * t, pz = az + (bz - az) * t;
-          // Entry from A: a cell of A within R_COL (the gate's radius rule,
-          // y0 one below that surface), else a glide down into the column
-          // base from the highest reachable A cell.
-          let entryH = -Infinity, hasEntry = false;
+        const D = Math.hypot(bx - ax, bz - az);
+        if (D < 1e-6) continue;
+        const positions = ts.map(t => [ax + (bx - ax) * t, az + (bz - az) * t]);
+        for (const offB of EDGE_OFFS) {
+          if (offB < D) {
+            const u = offB / D;
+            positions.push([ax + (bx - ax) * u, az + (bz - az) * u]);
+          }
+        }
+        for (const [px, pz] of positions) {
+          // Entry from A, two styles:
+          //  - Direct: an A cell within R_COL of the axis (the gate's
+          //    radius rule). Its surface must sit below y0 or the island
+          //    column blocks the sky, so y0 goes just above the surface.
+          //  - Glide: the highest base from which some A cell can glide
+          //    down into the column — a few blocks below the lower
+          //    island's surface when the axis stands a radius clear.
+          let hasEntry = false, entryH = -Infinity, glideMax = -Infinity;
           for (let i = 0; i < A.n; i++) {
             const dx = A.xs[i] - px, dz = A.zs[i] - pz;
-            if (dx * dx + dz * dz <= R_COL * R_COL) {
+            const d2 = dx * dx + dz * dz;
+            const h0 = A.hs[i];
+            if (d2 <= R_COL * R_COL) {
               hasEntry = true;
-              if (A.hs[i] > entryH) entryH = A.hs[i];
+              if (h0 > entryH) entryH = h0;
             }
-          }
-          let y0;
-          if (hasEntry) {
-            y0 = entryH - 1;             // a little below the surface
-          } else {
-            let yg = -Infinity;
-            for (let i = 0; i < A.n; i++) {
-              const dx = A.xs[i] - px, dz = A.zs[i] - pz;
-              const y = Math.floor(A.hs[i] - Math.hypot(dx, dz) / K - 1e-9);
-              if (y > yg) yg = y;
-            }
-            y0 = yg;
-            if (y0 < 24) continue;
+            const g = Math.floor(h0 - Math.sqrt(d2) / K - 1e-9);
+            if (g > glideMax) glideMax = g;
           }
           // Exit to B: the lowest column top from which some cell of B is
-          // within glide range; a few blocks above the higher surface if
-          // that leaves any slack.
+          // within glide range — a few blocks above the higher surface.
           let y1need = Infinity;
           for (let j = 0; j < B.n; j++) {
             const dx = B.xs[j] - px, dz = B.zs[j] - pz;
@@ -240,40 +307,50 @@ export class World {
             if (need < y1need) y1need = need;
           }
           if (y1need > 125) continue;
-          const y1 = Math.min(125, Math.max(y1need, Math.max(A.maxH, B.maxH) + 3));
-          y0 = Math.min(y0, y1 - 9);     // keeps y1 > y0 + 8 (strict)
-          if (y0 < 24) continue;
-          // The gate's exact from/to rules over every big island's cells.
-          const fromSet = [], toSet = [];
-          for (let i2 = 0; i2 < isle.length; i2++) {
-            const I = isle[i2];
-            let from = false, to = false;
-            for (let j = 0; j < I.n; j++) {
-              const dx = I.xs[j] - px, dz = I.zs[j] - pz;
-              const d2 = dx * dx + dz * dz;
-              if (!from) {
-                const h0 = I.hs[j];
-                const r0 = (h0 - y0) * K;
-                if ((d2 <= R_COL * R_COL && h0 >= y0 - 1) ||
-                    (h0 > y0 && d2 <= r0 * r0)) from = true;
+          const y0s = hasEntry ? [entryH, entryH + 1] : [glideMax];
+          for (const y0 of y0s) {
+            if (y0 < 24) continue;
+            // Sized to the gap it bridges: y1 just above the higher
+            // island's surface, never above the 64-block span cap or the
+            // world ceiling, and always > y0 + 8 (gate 14, strict).
+            const y1 = Math.max(y1need, y0 + 9);
+            if (y1 > Math.min(y0 + 64, 125)) continue;
+            // Open sky (contract 15): reject anything that hits terrain —
+            // islands, undersides, trees — inside the sampled column.
+            if (!columnClear(px, pz, y0, y1, R_COL)) continue;
+            // The gate's exact from/to rules over every big island's cells.
+            const fromSet = [], toSet = [];
+            for (let i2 = 0; i2 < isle.length; i2++) {
+              const I = isle[i2];
+              let from = false, to = false;
+              for (let j = 0; j < I.n; j++) {
+                const dx = I.xs[j] - px, dz = I.zs[j] - pz;
+                const d2 = dx * dx + dz * dz;
+                if (!from) {
+                  const h0 = I.hs[j];
+                  const r0 = (h0 - y0) * K;
+                  if ((d2 <= R_COL * R_COL && h0 >= y0 - 1) ||
+                      (h0 > y0 && d2 <= r0 * r0)) from = true;
+                }
+                if (!to) {
+                  const h1 = I.hs[j];
+                  const r1 = (y1 - h1) * K;
+                  if (y1 > h1 && d2 <= r1 * r1) to = true;
+                }
+                if (from && to) break;
               }
-              if (!to) {
-                const h1 = I.hs[j];
-                const r1 = (y1 - h1) * K;
-                if (y1 > h1 && d2 <= r1 * r1) to = true;
-              }
-              if (from && to) break;
+              if (from) fromSet.push(i2);
+              if (to) toSet.push(i2);
             }
-            if (from) fromSet.push(i2);
-            if (to) toSet.push(i2);
+            if (!fromSet.length || !toSet.length) continue;
+            const map = new Map();       // from-island -> [to-islands]
+            for (const f of fromSet) for (const g2 of toSet) if (f !== g2) {
+              if (!map.has(f)) map.set(f, []);
+              map.get(f).push(g2);
+            }
+            out.push({ x: px, z: pz, y0, y1, r: R_COL, map, froms: fromSet });
+            break;                       // first clear variant wins per position
           }
-          if (!fromSet.length || !toSet.length) continue;
-          const map = new Map();         // from-island -> [to-islands]
-          for (const f of fromSet) for (const g2 of toSet) if (f !== g2) {
-            if (!map.has(f)) map.set(f, []);
-            map.get(f).push(g2);
-          }
-          out.push({ x: px, z: pz, y0, y1, r: R_COL, map, froms: fromSet });
         }
       }
       return out;
@@ -424,21 +501,17 @@ export class World {
     }
 
     // The gate wants at least four updrafts; if the greedy run found fewer,
-    // top up with columns rising from one island's edge cell toward a
-    // notably higher neighbour (always valid, and only ever adds edges).
+    // top up with any remaining candidate. Every candidate is open sky and
+    // gap-sized by construction, and adding one only ever adds edges.
     if (placed.length < 4) {
-      for (const anc of anchors) {
-        if (placed.length >= 4) break;
-        const A = isle[anc.ai], B = isle[anc.bi];
-        if (B.maxH - A.maxH < 10) continue;
-        const c = {
-          x: A.xs[anc.ca], z: A.zs[anc.ca],
-          y0: A.hs[anc.ca] - 1,
-          y1: Math.min(125, Math.max(B.maxH + 3, A.hs[anc.ca] + 8)),
-        };
-        c.r = R_COL;
-        if (c.y1 <= c.y0 + 8 || !compatible(c, placed)) continue;
-        placed.push(c);
+      for (let l = 0; l < LEVELS.length; l++) {
+        if (!candCache[l]) candCache[l] = buildCandidates(l);
+        for (const c of candCache[l]) {
+          if (placed.length >= 4) break;
+          if (c.used || !compatible(c, placed)) continue;
+          c.used = true;
+          placed.push({ x: c.x, z: c.z, y0: c.y0, y1: c.y1, r: c.r, froms: c.froms });
+        }
       }
     }
     this.updrafts = placed.map(({ x, z, y0, y1, r }) => ({ x, z, y0, y1, r }));
