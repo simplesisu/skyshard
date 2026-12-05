@@ -10,6 +10,7 @@ import { createScene3D, DAY_SECONDS } from './render.js';
 import { createHUD } from './hud.js';
 import { initStats } from './stats.js';
 import { createInput } from './input.js';
+import { isTouchDevice, createTouchControls } from './touch.js';
 import { createParticles } from './fx.js';
 import { createSfx } from './sfx.js';
 
@@ -23,6 +24,11 @@ const PITCH_LIMIT = (89 * Math.PI) / 180;   // +-89 deg clamp
 const BASE_FOV = 75;
 const GLIDE_FOV = 88;      // FOV eases up while gliding (contract 10)
 const ROLL_MAX = 0.035;    // rad of camera roll at full strafe
+const TOUCH_LOOK_SENS = 0.005;   // rad per px of look-zone drag (contract 12)
+
+// Touch mode (contract 12): coarse pointer or any touch points. Drives the
+// on-screen controls, the tappable hotbar, and the mobile performance caps.
+const touchMode = isTouchDevice();
 
 // --- world + player ---------------------------------------------------------
 
@@ -47,7 +53,14 @@ let lastAutoGlide = false;          // our own glide signal from last frame
 
 const view = createScene3D(THREE, world, document.getElementById('app'));
 const input = createInput(view.renderer.domElement);
-const fx = createParticles(THREE, view.scene);
+// Mobile performance (contract 12): cap the pixel ratio at 1.5 and pull the
+// fog in so fewer blocks are shaded at phone resolution.
+if (touchMode) {
+  view.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  view.scene.fog.near = 50;
+  view.scene.fog.far = 240;
+}
+const fx = createParticles(THREE, view.scene, { density: touchMode ? 0.5 : 1 });
 const sfx = createSfx();
 
 // --- hotbar selection ---------------------------------------------------------
@@ -60,7 +73,10 @@ function selectSlot(i) {
 
 const hud = createHUD({
   hotbar: HOTBAR,
-  onPlay: () => { input.lockPointer(); sfx.unlock(); },
+  // In touch mode the Play button just hides the title: pointer lock is a
+  // desktop-mouse concept, and tapping the canvas must not request it.
+  onPlay: () => { if (!touchMode) input.lockPointer(); sfx.unlock(); },
+  onSelect: selectSlot,   // tappable hotbar slots in touch mode (contract 12)
 });
 
 // Any first user gesture may start the audio context (the Play button is
@@ -93,6 +109,9 @@ const game = {
   shardsSocketed: 0,
   won: false,
   chunkMeshes: 0,
+  touch: touchMode,          // true when the primary input is touch
+  get yaw() { return yaw; },     // camera angles (contract 12 test hook)
+  get pitch() { return pitch; },
 
   // Live particle count (mining bursts) and effects played so far.
   get particles() { return fx.count; },
@@ -197,16 +216,37 @@ const highlight = new THREE.LineSegments(
 highlight.visible = false;
 view.scene.add(highlight);
 
-// Click on the canvas requests pointer lock; left button mines, right button
+// Click on the canvas requests pointer lock (desktop only); left button mines, right button
 // places (context menu suppressed in input.js); E sockets carried shards;
 // 1-5 select hotbar slots; Esc goes back to the title when not locked.
-view.renderer.domElement.addEventListener('click', () => input.lockPointer());
+view.renderer.domElement.addEventListener('click', () => { if (!touchMode) input.lockPointer(); });
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') game.socket();
   const m = /^Digit([1-5])$/.exec(e.code);
   if (m) selectSlot(Number(m[1]) - 1);
   if (e.code === 'Escape' && !input.state.locked && !hud.titleOpen && !hud.statsOpen) hud.showTitle();
 });
+
+// --- touch controls (contract 12) -------------------------------------------
+
+// On-screen joystick / look zone / buttons, built only in touch mode. The
+// joystick vector joins the WASD inputs in applyMovement below; look deltas
+// are consumed per frame; the buttons call the game actions directly.
+let touchCtl = null;
+if (touchMode) {
+  touchCtl = createTouchControls({
+    onSelectSlot: selectSlot,
+    // Touch look: drag deltas from the look zone (~0.005 rad/px), applied
+    // synchronously as the finger moves.
+    onLook: (dx, dy) => {
+      yaw -= dx * TOUCH_LOOK_SENS;
+      pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - dy * TOUCH_LOOK_SENS));
+    },
+    onMine: () => game.mine(),
+    onPlace: () => game.place(),
+    onSocket: () => game.socket(),
+  });
+}
 
 // --- per-frame ---------------------------------------------------------------
 
@@ -216,7 +256,9 @@ function applyMovement() {
   if (input.isDown('KeyS')) f -= 1;
   if (input.isDown('KeyD')) r += 1;
   if (input.isDown('KeyA')) r -= 1;
-  strafeInput = r;   // drives the slight camera roll while strafing
+  // The joystick feeds the same movement code as WASD.
+  if (touchCtl) { f += touchCtl.state.move.y; r += touchCtl.state.move.x; }
+  strafeInput = Math.max(-1, Math.min(1, r));   // drives the slight camera roll while strafing
   const sin = Math.sin(yaw), cos = Math.cos(yaw);
   let dx = -sin * f + cos * r;
   let dz = -cos * f - sin * r;
@@ -224,14 +266,18 @@ function applyMovement() {
   if (len > 1) { dx /= len; dz /= len; }
   body.vx = dx * WALK_SPEED;
   body.vz = dz * WALK_SPEED;
-  if (input.isDown('Space') && body.onGround) {
+  // Jump: Space on the keyboard or the jump button. A fast tap queues an
+  // edge (consumeJumpEdge) so it survives down+up between two frames.
+  const jumpHeld = input.isDown('Space') || (touchCtl !== null && touchCtl.state.jumpHeld);
+  if (body.onGround && (jumpHeld || (touchCtl !== null && touchCtl.consumeJumpEdge()))) {
     body.vy = JUMP_SPEED;
     sfx.play('jump');
   }
-  // Holding Space while falling glides (physics caps the fall speed). The
-  // glide signal is only written when it changes on our side, so external
-  // code (tests) that forces body.gliding directly is not clobbered.
-  const autoGlide = !body.onGround && input.isDown('Space') && body.vy < 0;
+  // Holding Space (or the jump button) while falling glides (physics caps
+  // the fall speed). The glide signal is only written when it changes on our
+  // side, so external code (tests) that forces body.gliding directly is not
+  // clobbered.
+  const autoGlide = !body.onGround && jumpHeld && body.vy < 0;
   if (autoGlide || lastAutoGlide) body.gliding = autoGlide;
   lastAutoGlide = autoGlide;
 }
@@ -257,6 +303,14 @@ function frame(now) {
   const m = input.consumeMouse();   // deltas only accumulate while locked
   yaw -= m.dx * 0.0022;
   pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - m.dy * 0.0022));
+
+  // Touch: light up the socket button while shards are carried near the
+  // beacon. (Look itself is applied synchronously in the touch handlers.)
+  if (touchCtl) {
+    const b = world.beacon;
+    const sd = Math.hypot(body.x - (b.x + 0.5), body.y - b.y, body.z - (b.z + 0.5));
+    touchCtl.setSocketEnabled(sd <= 4.5 && game.shardsCollected > 0);
+  }
 
   // Mouse wheel cycles the hotbar.
   const wheel = input.consumeWheel();

@@ -10,7 +10,9 @@ export const PARTICLE_MAX = 384;      // pool size; bursts never come close
 const GRAVITY = 26;                    // blocks/s^2 on particles
 const MIN_LIFE = 0.85, MAX_LIFE = 1.3; // seconds; contract: expire < 1.5 s
 
-export function createParticles(THREE, scene) {
+export function createParticles(THREE, scene, opts = {}) {
+  // density < 1 spawns fewer cubes per burst (mobile performance, contract 12).
+  const density = opts.density > 0 ? opts.density : 1;
   const geo = new THREE.BoxGeometry(1, 1, 1);
   const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
   const mesh = new THREE.InstancedMesh(geo, mat, PARTICLE_MAX);
@@ -27,7 +29,7 @@ export function createParticles(THREE, scene) {
   // Spawn a burst of 8-14 cubes around (x, y, z) in the given hex colour.
   function burst(x, y, z, hexColor) {
     tmpColor.setHex(hexColor);   // sRGB-intent hex -> linear working space
-    const n = 8 + Math.floor(Math.random() * 7);   // 8..14
+    const n = Math.max(3, Math.round((8 + Math.floor(Math.random() * 7)) * density));   // 8..14 at full density
     for (let i = 0; i < n; i++) {
       if (live.length >= PARTICLE_MAX) break;      // pool full: drop extras
       const a = Math.random() * Math.PI * 2;

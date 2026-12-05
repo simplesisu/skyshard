@@ -160,6 +160,46 @@ const CSS = `
 #stats.show { display: block; }
 #stats table { border-collapse: collapse; color: #dfe6f5; font: 13px system-ui, sans-serif; }
 #stats th, #stats td { border: 1px solid #3a4664; padding: 4px 10px; text-align: left; }
+/* Touch mode (contract 12): hotbar slots become tappable. They sit inside
+   #hud (z 5), above the #touch-controls overlay (z 4), so a slot tap is
+   never swallowed by the look zone underneath. */
+body.touch #hotbar .slot { pointer-events: auto; cursor: pointer; }
+/* Rotate hint: only touch devices in portrait ever show it. */
+#rotate-hint {
+  position: fixed; inset: 0; z-index: 40; display: none;
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  background: rgba(8, 10, 22, 0.94); color: #eaf2ff; text-align: center;
+  pointer-events: none;   /* never blocks a tap, even in portrait */
+}
+#rotate-hint .rh-icon {
+  font-size: 56px; color: var(--skyshard-accent);
+  text-shadow: 0 0 24px rgba(94, 232, 224, 0.7);
+}
+#rotate-hint h2 { margin: 0; font-size: 26px; letter-spacing: 2px; }
+#rotate-hint p { margin: 0; color: #b9c4dd; font-size: 14px; max-width: min(420px, calc(100vw - 32px)); }
+@media (orientation: portrait) {
+  body.touch #rotate-hint { display: flex; }
+}
+/* Short screens (landscape phones): shrink the HUD so nothing overlaps the
+   touch controls and everything stays inside the viewport. */
+@media (max-height: 500px) {
+  #hotbar { bottom: calc(8px + env(safe-area-inset-bottom)); gap: 4px; }
+  #hotbar .slot { width: 40px; height: 40px; border-radius: 6px; }
+  #hotbar .slot .swatch { inset: 6px 6px 11px 6px; }
+  #hotbar .slot.selected { transform: translateY(-2px); }
+  #fps { font-size: 10px; top: 6px; }
+  #hud-shards, #hud-beacon { font-size: 11px; padding: 1px 6px; top: 6px; }
+  #hud-beacon { top: 26px; }
+  #compass { top: 28px; padding: 3px 8px; }
+  #compass .clabel { font-size: 10px; }
+  #title h1 { font-size: clamp(24px, 7vh, 36px); }
+  #title .tagline { font-size: 13px; }
+  #title .controls { display: none; }
+  #title { gap: 10px; }
+  #win .panel { padding: 18px 26px; }
+  #win h2 { font-size: 24px; margin-bottom: 8px; }
+  #win .winstats { font-size: 13px; line-height: 1.7; margin-bottom: 12px; }
+}
 `;
 
 function cssColor(hex) { return `#${hex.toString(16).padStart(6, '0')}`; }
@@ -207,7 +247,9 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
   const crosshairEl = el('div', 'crosshair', null, hud);
   const fpsEl = el('div', 'fps', null, hud, '0 fps');
 
-  // Hotbar: exactly five slots, one per hotbar block id.
+  // Hotbar: exactly five slots, one per hotbar block id. In touch mode the
+  // slots are tappable (CSS above enables pointer events); the click feeds
+  // onSelect so the phone hotbar works like the 1-5 keys.
   const hotbarEl = el('div', 'hotbar', null, hud);
   const slots = hotbar.map((id, i) => {
     const slot = el('div', null, 'slot', hotbarEl);
@@ -215,6 +257,9 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
     swatch.style.background = cssColor(BLOCKS[id].color);
     el('span', null, 'key', slot, String(i + 1));
     const count = el('span', null, 'count', slot, '0');
+    slot.addEventListener('click', () => {
+      if (document.body.classList.contains('touch') && onSelect) onSelect(i);
+    });
     return { slot, count, id, lastCount: -1 };
   });
 
@@ -238,6 +283,13 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
   const stats = el('div', 'stats', null, document.body);
   const table = el('table', 'stats-table', null, stats);
   el('tbody', null, null, table);
+
+  // Rotate hint (contract 12): visible only via CSS on touch + portrait.
+  const rotateHint = el('div', 'rotate-hint', null, document.body);
+  el('div', null, 'rh-icon', rotateHint, '⟳');
+  el('h2', null, null, rotateHint, 'Rotate your phone');
+  el('p', null, null, rotateHint,
+    'Skyshard is played in landscape. Turn your device sideways to continue.');
 
   let statsVisible = false;
   function toggleStats(force) {

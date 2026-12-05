@@ -1,0 +1,111 @@
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:27] "GET /index.html HTTP/1.1" 200 -
+
+
+Running 2 tests using 1 worker
+
+[1/2] tests/e2e/11-pwa.spec.js:4:1 › installable PWA: manifest, icons, meta
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:27] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:27] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[2/2] tests/e2e/11-pwa.spec.js:26:1 › service worker caches everything: game boots offline
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:28] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /sw.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /manifest.webmanifest HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET / HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /icons/icon-192.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /icons/icon-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /icons/icon-maskable-512.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /icons/apple-touch-icon-180.png HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:25:29] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+  2 passed (3.5s)
+GATE PASS (11)

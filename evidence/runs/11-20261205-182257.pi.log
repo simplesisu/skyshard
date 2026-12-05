@@ -1,3 +1,20 @@
 Warning: No project session found with id 'skyshard-11'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+## Report — Contract 11: installable, offline PWA
+
+**Files changed**
+- `tools/make-icons.mjs` (new) — pure-Node PNG generator (`node:zlib` + `node:fs` only): CRC32/chunk/deflate PNG encoder plus a software rasterizer rendering the icon (dark-blue sky gradient with stars, faceted cyan diamond shard with glow, green grass cap over tapered brown dirt island). One bug found and fixed during verification: shape signed-distances were in normalized units while the edge-coverage function expects pixels, which tinted the whole canvas — now all distances are scaled by `N`.
+- `icons/icon-192.png`, `icons/icon-512.png`, `icons/icon-maskable-512.png` (content verified inside the inner 80 % safe zone: extent x 0.31–0.69, y 0.28–0.77), `icons/apple-touch-icon-180.png` — generated and committed.
+- `manifest.webmanifest` (new) — name "Skyshard", short_name, description, `start_url`/`scope` both `"./"`, `display: standalone`, `orientation: landscape`, theme `#16264f` / background `#0b0e1a`, four PNG icons incl. one `purpose: maskable`.
+- `index.html` — manifest link, `theme-color` meta, apple-touch-icon link, `apple-mobile-web-app-capable` + status-bar metas, viewport now `width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no`.
+- `sw.js` (new, project root) — `VERSION = '1'` in the cache name `skyshard-${VERSION}`; precaches index, manifest, all 4 icons, all 14 `src/` modules, both `vendor/` three files, and `evidence/stats.json`; cache-first for app files, network-first (with cache fallback) for stats.json; old caches deleted on activate; `clients.claim()`.
+- `src/main.js` — registers `sw.js` on `load` (immediately if already complete), silently skipped when `navigator.serviceWorker` is missing.
+
+**Verified**
+- `./verify.sh 11` → **GATE PASS (11)** — both tests: manifest/icons/meta assertions, and full offline boot (SW controls page, reload offline, `__game.ready`, stats table renders, zero page errors).
+- `./verify.sh ..11` → **GATE PASS (..11)**, 10 passed, no regressions.
+- Icons: PNG signature/IHDR checked, decoded pixel samples match design (dark sky corners, grass at v≈0.55, dirt at v≈0.66, cyan shard facets light-upper-left/dark-lower-right), maskable extent inside safe zone.
+- Committed as `1ad9f97 11: PWA` (includes the verify-run artifacts under `evidence/runs/` that `git add -A` picked up, per the contract's commit instruction).
+
+**Not verified**: visual appearance by eye (no image rendering in this session — validated programmatically via pixel sampling instead); installability prompt behavior (Chromium install UI not exercised — the gate tests the manifest/icon requirements only).

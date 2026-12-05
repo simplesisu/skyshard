@@ -115,11 +115,22 @@
    "tok_s": 237.6,
    "peak_tok_s": 632.8,
    "acceptance_length": 2.81
+  },
+  {
+   "id": "11",
+   "name": "pwa",
+   "tokens": 30320,
+   "prompt_tokens": 1831447,
+   "seconds": 149,
+   "decode_seconds": 106.7,
+   "tok_s": 284.1,
+   "peak_tok_s": 899.2,
+   "acceptance_length": 3.06
   }
  ],
- "total_tokens": 291311,
- "prompt_tokens": 13034316,
- "wall_seconds": 2639,
- "mean_tok_s": 255.2,
+ "total_tokens": 321631,
+ "prompt_tokens": 14865763,
+ "wall_seconds": 2788,
+ "mean_tok_s": 257.7,
  "peak_tok_s": 922.9
 }
