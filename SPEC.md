@@ -1,0 +1,119 @@
+# Skyshard: specification
+
+An original voxel game in the browser. You wake on a floating island high above a cloud sea. Twelve
+**sky shards** (glowing crystal blocks) are scattered over the islands. Mine them, carry them back and
+socket them into the **beacon** on the start island. Twelve shards lights the beacon: you win.
+You can mine any block, place blocks from your inventory to bridge gaps, and glide between islands.
+
+Plain ES modules, no build step, no CDN. `three` resolves through the import map in `index.html` to
+`./vendor/three.module.js`. Everything must work when the folder is served statically
+(`python3 -m http.server`).
+
+## Module contracts (exact exports; the tests import these)
+
+### `src/blocks.js`
+```js
+export const AIR = 0, STONE = 1, DIRT = 2, GRASS = 3, SAND = 4, WOOD = 5, LEAF = 6, SHARD = 7, BEACON = 8, PLANK = 9;
+export const BLOCKS   // array indexed by id: { id, name, color: 0xRRGGBB, solid: bool, emissive: bool }
+export function isSolid(id)   // true for every id except AIR
+```
+SHARD and BEACON are emissive. Colours are your choice but every block must have a distinct colour.
+
+### `src/noise.js`
+```js
+export function createNoise(seed)  // returns { noise2(x, y), noise3(x, y, z) }, values in [-1, 1]
+```
+Deterministic for a given seed, different for different seeds, continuous (neighbouring samples at
+distance 0.01 differ by less than 0.05). Simplex or gradient noise, seeded PRNG (e.g. mulberry32).
+
+### `src/world.js`
+```js
+export const CHUNK = 32;                       // chunk edge in blocks
+export const WORLD = { minCX: -4, maxCX: 3, minCY: 0, maxCY: 3, minCZ: -4, maxCZ: 3 };  // inclusive chunk bounds
+export function chunkIndex(x, y, z)            // local coords -> x + z*CHUNK + y*CHUNK*CHUNK
+export class World {
+  constructor(seed)
+  seed
+  getBlock(x, y, z)          // world coords (integers); AIR outside WORLD bounds; generates chunk lazily
+  setBlock(x, y, z, id)      // no-op outside bounds; marks the chunk dirty
+  getChunk(cx, cy, cz)       // Uint8Array(CHUNK**3), generated on first access
+  dirtyChunks()              // array of "cx,cy,cz" keys changed since last clearDirty()
+  clearDirty()
+  spawn                      // { x, y, z }: standing position on the start island (feet), air at feet and head, solid below
+  beacon                     // { x, y, z }: the BEACON block, on the start island within 8 blocks of spawn
+  shards                     // array of 12 { x, y, z }: SHARD block positions, each on a different island or far apart (>= 24 blocks pairwise)
+}
+```
+Terrain: floating islands between y = 24 and y = 110. Islands are 3D-noise blobs with a flat-ish top
+(GRASS on top, DIRT 3 below, STONE under), tapering downwards like carrots. A few trees (WOOD trunk,
+LEAF canopy). The start island is guaranteed at the world centre (x≈0, z≈0). Generation must be
+deterministic for a seed. Each shard sits on an island surface: solid block below, at least 4 air blocks straight above.
+
+### `src/mesher.js`
+```js
+export function meshChunk(world, cx, cy, cz)
+// -> { positions: Float32Array, normals: Float32Array, colors: Float32Array, indices: Uint32Array, quads: number }
+```
+Greedy meshing: coplanar adjacent faces of the **same block id** merge into one quad. Faces between two
+solid blocks are not emitted (including across chunk borders: look up neighbours through the world).
+Every quad = 4 vertices, 6 indices. Vertex colours = block colour × ambient occlusion (0.5..1.0).
+Positions in world coordinates.
+
+### `src/raycast.js`
+```js
+export function raycast(origin, dir, maxDist, isSolidAt)
+// origin/dir: {x,y,z}; dir need not be normalised; isSolidAt(x,y,z) -> bool on integer cells
+// -> null, or { x, y, z, nx, ny, nz, dist }: first solid cell hit and the face normal you entered through
+```
+Amanatides–Woo voxel traversal. If the origin cell is solid, return it with normal 0,0,0 and dist 0.
+
+### `src/physics.js`
+```js
+export const GRAVITY = 28, PLAYER = { w: 0.6, h: 1.8 };
+export function step(body, dt, isSolidAt)
+// body: { x, y, z, vx, vy, vz, onGround, gliding }  (x,z = centre, y = feet)
+// mutates and returns body: applies gravity (gliding: fall speed capped at 3 blocks/s),
+// moves axis by axis, resolves collisions against solid cells, zeroes the blocked velocity,
+// sets onGround when landing. dt is clamped to 0.05.
+```
+
+### `src/main.js` (browser only)
+Boots the game in `#app`. Renderer: `THREE.WebGLRenderer` with one mesh per chunk (rebuild dirty
+chunks), hemisphere + directional light, fog, gradient sky, a cloud sea plane below the islands,
+day/night cycle (one full day = 4 minutes). Emissive shards and beacon glow and pulse.
+
+Controls: click to lock the pointer; WASD move; Space jump; hold Space in the air to glide; mouse look;
+left click mine; right click place selected block; 1–5 select hotbar; E socket shards when within
+4 blocks of the beacon. Falling below y = 0 respawns you at spawn.
+
+HUD (DOM, not canvas): crosshair, hotbar with counts, shard counter `Shards: n / 12`, beacon progress,
+FPS, a compass arrow pointing at the nearest remaining shard, and the win screen.
+
+Test hook, always present: `window.__game` with
+```js
+{ ready: bool, fps: number, world, player /* the physics body */, inventory /* { [blockId]: count } */,
+  selected /* block id */, shardsCollected, shardsSocketed, won: bool, chunkMeshes: number,
+  teleport(x, y, z), lookAt(x, y, z), mine() /* mines the block under the crosshair, returns hit or null */,
+  place() /* places selected block, returns placed position or null */, socket() /* E */,
+  setTime(t /* 0..1, 0.5 = noon */) }
+```
+
+### Build stats panel
+`evidence/stats.json` is written by the orchestrator (never by you). Press `B` or the "How this was
+built" button on the title screen to show it: model, engine, quant, hardware, power caps, number of
+contracts, total generated tokens, wall time, mean and peak decode tok/s, and a per-contract table.
+
+## DOM ids (the browser tests use these)
+`#app` (canvas container) · `#title` title screen with `#btn-play` and `#btn-stats` ("How this was built") ·
+`#hud` · `#crosshair` · `#hotbar` with exactly 5 `.slot` children, the selected one has class `selected` ·
+`#hud-shards` text exactly `Shards: <collected> / 12` · `#hud-beacon` text `Beacon: <socketed> / 12` ·
+`#fps` · `#compass` · `#win` (hidden until won) · `#stats` panel (hidden until B or `#btn-stats`), it contains a
+`<table id="stats-table">` with one `<tbody>` row per contract.
+Hotbar slots 1–5 hold: DIRT, STONE, PLANK, SAND, LEAF. Mined blocks of any id go into `inventory`.
+`shardsCollected` counts shards mined and not yet socketed; `socket()` moves all carried shards into the beacon
+when the player is within 4 blocks of it. Keyboard movement works with or without pointer lock.
+The world is generated before `ready` becomes true; the title screen does not block `ready`.
+Camera (eye) = player feet + 1.6. `lookAt` aims the camera; `mine`/`place` cast from the eye along the view
+direction with reach 6 blocks. `place` puts the block in the air cell in front of the hit face (hit + normal),
+refuses if that cell overlaps the player, and uses one item from the inventory. `teleport` sets position and zeroes
+velocity. The stats panel prints `total_tokens` formatted with `toLocaleString('en-US')` (e.g. `123,456`).

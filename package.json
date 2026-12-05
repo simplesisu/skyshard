@@ -1,0 +1,14 @@
+{
+  "name": "skyshard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "python3 -m http.server 5180 --bind 127.0.0.1",
+    "test:unit": "node --test tests/unit/",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "three": "^0.187.0"
+  }
+}

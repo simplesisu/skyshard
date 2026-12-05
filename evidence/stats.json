@@ -1,0 +1,1 @@
+{"model":"Qwen4-35B-A3B","quant":"W4A16 experts, int8 dense (w8dense)","engine":"vLLM, DFlash2 k=7 speculative decoding, sm_86 overlays","hardware":"2x RTX 3090, TP2, PCIe","power":"200 W / 320 W","contracts":[{"id":"00","name":"placeholder","tokens":1,"seconds":1,"tok_s":1,"peak_tok_s":1}],"total_tokens":1,"wall_seconds":1,"mean_tok_s":1,"peak_tok_s":1}
