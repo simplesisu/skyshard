@@ -22,5 +22,3 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <https://unlicense.org/>
-
-Third-party: vendor/three.module.js and vendor/three.core.js are three.js, MIT License, Copyright 2010-2025 Three.js Authors (see the header in each file).
