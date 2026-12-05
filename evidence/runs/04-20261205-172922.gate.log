@@ -1,0 +1,47 @@
+TAP version 13
+# Subtest: raycast hits first cell with entry normal
+ok 1 - raycast hits first cell with entry normal
+  ---
+  duration_ms: 1.410527
+  type: 'test'
+  ...
+# Subtest: raycast unnormalised, diagonal, negative, miss, maxDist
+ok 2 - raycast unnormalised, diagonal, negative, miss, maxDist
+  ---
+  duration_ms: 0.210654
+  type: 'test'
+  ...
+# Subtest: constants
+ok 3 - constants
+  ---
+  duration_ms: 0.062216
+  type: 'test'
+  ...
+# Subtest: falls and lands on a floor
+ok 4 - falls and lands on a floor
+  ---
+  duration_ms: 0.320188
+  type: 'test'
+  ...
+# Subtest: gliding caps fall speed at 3
+ok 5 - gliding caps fall speed at 3
+  ---
+  duration_ms: 0.159158
+  type: 'test'
+  ...
+# Subtest: wall blocks horizontal motion; dt clamped
+ok 6 - wall blocks horizontal motion; dt clamped
+  ---
+  duration_ms: 0.216585
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.26195
+GATE PASS (04)

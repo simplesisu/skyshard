@@ -1,0 +1,19 @@
+Warning: No project session found with id 'skyshard-04'; creating a new session with that id.
+[CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
+Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Contract 04 complete.
+
+**Files changed**
+- `src/raycast.js` (new): `raycast(origin, dir, maxDist, isSolidAt)` — normalises dir, returns `{x,y,z,nx,ny,nz,dist}` for the first solid cell with the entry-face normal; origin-in-solid returns the cell with normal `0,0,0`, dist `0`; returns `null` once the next face crossing exceeds maxDist (early-out, since crossing times are monotonic).
+- `src/physics.js` (new): `GRAVITY = 28`, `PLAYER = {w:0.6, h:1.8}`, `step(body, dt, isSolidAt)` — dt clamped to 0.05, gravity on vy with glide cap at −3, axis order X→Y→Z, AABB (w×h×w, x/z centre, y feet) tested against solid cells with a 1e-4 epsilon (so resting contact doesn't phantom-collide), snap to contact face, blocked velocity zeroed, `onGround` true only on a downward landing this frame.
+
+**Verified**
+- `node --test tests/unit/04-raycast-physics.test.js`: 6/6 pass.
+- `./verify.sh 04` → `GATE PASS (04)`.
+- Earlier gates: `./verify.sh 01`, `02`, `03` → all `GATE PASS`.
+- Committed as `9ece746 04: raycast and physics`.
+
+**Not verified / expected failure**
+- The bare `./verify.sh` (all gates) reports `GATE FAIL`, but only from the e2e specs of contracts 05–08 (render/play/HUD/stats) timing out on boot — `src/main.js` is still the contract-01 stub and doesn't import raycast/physics yet, so this failure is unrelated to my change and pre-exists it. Those contracts are not yet implemented.
+
+No test or gate file was touched; no gate looked wrong.

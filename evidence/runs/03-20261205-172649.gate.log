@@ -1,0 +1,53 @@
+TAP version 13
+# Subtest: single block: 6 quads, world coords
+ok 1 - single block: 6 quads, world coords
+  ---
+  duration_ms: 11.831622
+  type: 'test'
+  ...
+# Subtest: greedy: a 4x1x1 bar of one type is 6 quads
+ok 2 - greedy: a 4x1x1 bar of one type is 6 quads
+  ---
+  duration_ms: 9.031198
+  type: 'test'
+  ...
+# Subtest: greedy: a 3x3 floor is 6 quads
+ok 3 - greedy: a 3x3 floor is 6 quads
+  ---
+  duration_ms: 9.245329
+  type: 'test'
+  ...
+# Subtest: different ids do not merge
+ok 4 - different ids do not merge
+  ---
+  duration_ms: 9.322423
+  type: 'test'
+  ...
+# Subtest: hidden faces culled, also across chunk borders
+ok 5 - hidden faces culled, also across chunk borders
+  ---
+  duration_ms: 8.858436
+  type: 'test'
+  ...
+# Subtest: normals are unit axis vectors pointing out of the solid
+ok 6 - normals are unit axis vectors pointing out of the solid
+  ---
+  duration_ms: 9.704106
+  type: 'test'
+  ...
+# Subtest: ambient occlusion darkens a corner
+ok 7 - ambient occlusion darkens a corner
+  ---
+  duration_ms: 10.116187
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 174.042289
+GATE PASS (03)

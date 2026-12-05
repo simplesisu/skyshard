@@ -17,4 +17,4 @@ Do this, in this order:
 6. Highlight the targeted block with a thin wireframe box.
 7. Keep `#hud-beacon` text `Beacon: n / 12` and `#hud-shards` `Shards: n / 12` up to date
    (create them now if contract 05 did not).
-8. `./verify.sh 06` until `GATE PASS (06)`; whole `./verify.sh` green. Commit `06: play`. Report.
+8. `./verify.sh 06` until `GATE PASS (06)`; `./verify.sh ..06` green. Commit `06: play`. Report.

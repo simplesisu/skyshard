@@ -21,5 +21,5 @@ Do this, in this order:
 8. FPS: smoothed value in `__game.fps` and in `#fps`.
 9. Minimal DOM: `#title` (game name "SKYSHARD", tagline, `#btn-play`, `#btn-stats`), `#hud` with `#crosshair`,
    `#fps`. Other HUD parts come in contract 07; add empty placeholders now if convenient.
-10. `./verify.sh 05` until `GATE PASS (05)`; `./verify.sh` (all) must not regress earlier gates. Commit
+10. `./verify.sh 05` until `GATE PASS (05)`; `./verify.sh ..05` must not regress earlier gates. Commit
     `05: renderer and loop`. Report.

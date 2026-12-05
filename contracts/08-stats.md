@@ -11,4 +11,4 @@ Do this, in this order:
    Draw a small inline SVG bar chart of tok/s per contract above the table.
 2. Open with `#btn-stats` or key B; close with Escape or a close button. Must not crash if the file is missing
    (then show "No build stats yet").
-3. `./verify.sh 08` until `GATE PASS (08)`; whole `./verify.sh` green. Commit `08: build stats panel`. Report.
+3. `./verify.sh 08` until `GATE PASS (08)`; `./verify.sh ..08` green. Commit `08: build stats panel`. Report.

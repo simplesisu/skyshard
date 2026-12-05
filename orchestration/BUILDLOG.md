@@ -14,3 +14,4 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
 - 2026-12-05 17:24 contract 01 PASS first try (4,907 tok, 405 tok/s mean). Orchestrator installs Playwright chromium (pi reported the 1.65.2 headless shell missing). Contract 02 started.
 - 2026-12-05 17:25 snapshot-env.sh hardened after automated security review: all copies filtered, recursive key drop in pi-model.json, credential scan aborts the snapshot. Earlier snapshot scanned: no credentials.
 - 2026-12-05 17:26 contract 02 PASS first try (pi fixed one own failure: tree canopy over a shard). 03+04 started.
+- 2026-12-05 17:45 orchestrator fix: RULES told pi to run plain ./verify.sh, which runs not-yet-built e2e gates (75 s timeout each). Added ./verify.sh ..NN, updated RULES and contracts 05-08. Telemetry peak tok/s fixed to per-request (decode_time_sum only grows at request end).

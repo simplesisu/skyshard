@@ -1,3 +1,24 @@
 Warning: No project session found with id 'skyshard-03'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Wiki isn't initialized for this project, so skipping the ingest (not required by the contract).
+
+## Report — Contract 03: greedy mesher with AO
+
+**Files changed:** `src/mesher.js` (new, ~230 lines). Nothing else touched.
+
+**Implementation:**
+- `meshChunk(world, cx, cy, cz)` calls only `world.getBlock(x, y, z)`, used exclusively to fill a local `(CHUNK+2)³` Uint8Array cache (chunk + 1-block border, layout `i + j*S + k*S*S`).
+- For each of the 6 face directions (right-handed `(u, v, n)` triples), sweeps 32 slices; a face exists where the block is solid and the neighbour in that direction is AIR. Per-slice 2D mask packs `(blockId, ao0..ao3)` into one Int32; rectangles merge greedily only on full packed-entry equality (same id AND same 4 AO values).
+- AO: classic 3-neighbour rule (side1, side2, corner → level 0..3 → factors `[0.5, 0.7, 0.85, 1.0]`), sampled in the air layer in front of each face. Quad diagonal flips to the 1–3 split when `ao0+ao2 < ao1+ao3`.
+- Output: world-space `Float32Array` positions, per-vertex normals, colours = block RGB (0..1) × AO factor, `Uint32Array` indices (two CCW triangles seen from outside), `quads` count. Empty chunk → zero-length arrays, `quads: 0`.
+
+**Verified:**
+- `./verify.sh 03` → `GATE PASS (03)` (7/7 unit tests, first run).
+- `./verify.sh 01` → `GATE PASS (01)`, `./verify.sh 02` → `GATE PASS (02)` — no regressions.
+- Extra sanity on real `World` data (3 chunks incl. negative chunk coords): all triangle windings CCW w.r.t. their normal, no out-of-bounds indices, all colours in [0,1]; quad counts 182–3631 per chunk (greedy merging clearly active).
+- Committed: `dbc5115 03: greedy mesher with AO`.
+
+**Not verified:** e2e gates (05–08) — those contracts aren't implemented yet; browser rendering of the mesh will be exercised by contract 05.
+
+**Note:** the commit also picked up orchestrator-generated `evidence/runs/*` files that were untracked in the tree; I did not modify them.

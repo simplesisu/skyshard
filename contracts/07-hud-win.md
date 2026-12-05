@@ -13,4 +13,4 @@ Do this, in this order:
 4. Win screen `#win`: hidden until `won`; "The beacon is lit" headline, time taken, blocks mined/placed, a button to
    keep exploring. When won, the beacon shoots a tall light beam (additive cylinder) into the sky.
 5. Style: clean, readable, semi-transparent dark panels, a single accent colour (shard cyan). No external fonts.
-6. `./verify.sh 07` until `GATE PASS (07)`; whole `./verify.sh` green. Commit `07: HUD and win`. Report.
+6. `./verify.sh 07` until `GATE PASS (07)`; `./verify.sh ..07` green. Commit `07: HUD and win`. Report.

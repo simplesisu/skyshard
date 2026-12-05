@@ -32,10 +32,7 @@ def record(cid, name, csv_path, wall):
     first, last = rows[0], rows[-1]
     d = lambda i: last[i] - first[i]
     tokens, prompt, dec = d(1), d(2), d(3)
-    peak = 0.0
-    for a, b in zip(rows, rows[1:]):
-        dt, dg = b[3] - a[3], b[1] - a[1]
-        if dt > 0.5 and dg > 50: peak = max(peak, dg / dt)
+    peak = per_request_peak(rows)
     al = 1 + d(4) / d(5) if d(5) > 0 else None
     rec = {"id": cid, "name": name, "tokens": int(tokens), "prompt_tokens": int(prompt), "seconds": round(float(wall)),
            "decode_seconds": round(dec, 1), "tok_s": round(tokens / dec, 1) if dec else 0, "peak_tok_s": round(peak, 1),
@@ -43,6 +40,30 @@ def record(cid, name, csv_path, wall):
     with open(os.path.join(EV, "contracts.jsonl"), "a") as f: f.write(json.dumps(rec) + "\n")
     rebuild()
     print(json.dumps(rec))
+
+def per_request_peak(rows):
+    # decode_time_sum only grows when a request finishes; pi sends one request at a time, so
+    # tokens/decode-time between two consecutive completions = that request's decode tok/s
+    peak, last = 0.0, rows[0]
+    for r in rows[1:]:
+        dd, dg = r[3] - last[3], r[1] - last[1]
+        if dd > 0:
+            if dg >= 200 and dd > 0.3: peak = max(peak, dg / dd)
+            last = r
+    return round(peak, 1)
+
+def recompute():  # rebuild contracts.jsonl peaks from the raw CSVs (raw CSVs are never modified)
+    import glob
+    out = []
+    for l in open(os.path.join(EV, "contracts.jsonl")):
+        r = json.loads(l)
+        csvs = sorted(glob.glob(os.path.join(EV, "runs", r["id"] + "-*.csv")))
+        if csvs:
+            rows = [list(map(float, x.split(","))) for x in open(csvs[-1]).read().splitlines()[1:] if x]
+            r["peak_tok_s"] = per_request_peak(rows)
+        out.append(json.dumps(r))
+    open(os.path.join(EV, "contracts.jsonl"), "w").write("\n".join(out) + "\n")
+    rebuild()
 
 def rebuild():
     recs = {}
@@ -67,4 +88,4 @@ def merge(a, b):  # a re-run of the same contract adds to it
     return m
 
 if __name__ == "__main__":
-    {"sample": lambda: sample(sys.argv[2]), "record": lambda: record(*sys.argv[2:6])}[sys.argv[1]]()
+    {"sample": lambda: sample(sys.argv[2]), "record": lambda: record(*sys.argv[2:6]), "recompute": recompute}[sys.argv[1]]()
