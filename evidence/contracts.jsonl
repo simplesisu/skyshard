@@ -9,3 +9,4 @@
 {"id": "09", "name": "islands", "tokens": 51475, "prompt_tokens": 1826392, "seconds": 252, "decode_seconds": 213.0, "tok_s": 241.7, "peak_tok_s": 488.3, "acceptance_length": 2.69}
 {"id": "10", "name": "feel", "tokens": 61831, "prompt_tokens": 3306408, "seconds": 347, "decode_seconds": 260.2, "tok_s": 237.6, "peak_tok_s": 632.8, "acceptance_length": 2.81}
 {"id": "11", "name": "pwa", "tokens": 30320, "prompt_tokens": 1831447, "seconds": 149, "decode_seconds": 106.7, "tok_s": 284.1, "peak_tok_s": 899.2, "acceptance_length": 3.06}
+{"id": "12", "name": "mobile", "tokens": 56877, "prompt_tokens": 4860214, "seconds": 329, "decode_seconds": 251.8, "tok_s": 225.9, "peak_tok_s": 505.6, "acceptance_length": 2.61}

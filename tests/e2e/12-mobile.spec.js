@@ -1,7 +1,8 @@
 import { test, expect, devices } from '@playwright/test';
 import { boot } from './helpers.js';
 
-const touch = (sel, type, x, y) => [sel, type, x, y];
+// devices[...] carries defaultBrowserType, which may not be set inside a describe group
+const dev = name => { const { defaultBrowserType, ...d } = devices[name]; return d; };
 async function pointer(page, sel, type, x, y, id = 7) {
   await page.evaluate(([sel, type, x, y, id]) => {
     const el = document.querySelector(sel);
@@ -11,7 +12,7 @@ async function pointer(page, sel, type, x, y, id = 7) {
 async function centre(page, sel) { const b = await page.locator(sel).boundingBox(); return [b.x + b.width / 2, b.y + b.height / 2]; }
 
 test.describe('phone, landscape', () => {
-  test.use({ ...devices['Pixel 7 landscape'] });
+  test.use(dev('Pixel 7 landscape'));
   test('touch controls: move, look, jump, mine, place, hotbar', async ({ page }) => {
     const errors = await boot(page);
     await page.locator('#btn-play').tap();
@@ -73,7 +74,7 @@ test.describe('phone, landscape', () => {
   });
 });
 test.describe('phone, portrait', () => {
-  test.use({ ...devices['Pixel 7'] });
+  test.use(dev('Pixel 7'));
   test('portrait asks to rotate but stays usable', async ({ page }) => {
     await boot(page);
     await expect(page.locator('#rotate-hint')).toBeVisible();

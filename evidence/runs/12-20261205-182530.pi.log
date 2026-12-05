@@ -1,3 +1,27 @@
 Warning: No project session found with id 'skyshard-12'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Done — committed as `86aefe4 12: mobile`. Report:
+
+## ⚠️ Gate 12 cannot pass: the test file has a Playwright-version bug
+
+`tests/e2e/12-mobile.spec.js` spreads `devices['Pixel 7 landscape']` / `devices['Pixel 7']` into `test.use()` **inside `test.describe`**. Under the pinned, installed Playwright 1.65.2, device descriptors carry a worker-scoped `defaultBrowserType` fixture, which Playwright rejects in describe groups unconditionally (`playwright/lib/common/index.js`: "Cannot use({ defaultBrowserType }) in a describe group, because it forces a new worker"). The file fails to **load** — all 4 tests error before any game code runs. `GATE FAIL (12)` prints regardless of implementation. I did not touch `tests/`, `playwright.config.js`, or `package.json`, and did not work around it.
+
+**Fix for the orchestrator** (one of): strip the key before spreading (`const { defaultBrowserType, ...rest } = devices[...]`), or define browser projects in the config. The gate was committed at 18:22 and BUILDLOG shows no prior run of it.
+
+## What I verified instead (repo untouched)
+
+- Copied the spec verbatim to `/tmp/pw12/`, stripping **only** `defaultBrowserType` → **4/4 pass**: look drag > 0.05 rad, joystick move > 0.5 blocks, jump, mine → block 0, hotbar tap → selected 9, place → block 9, 0 page errors; layout fits 863×360 with every control inside the viewport, no page scroll, all buttons ≥ 44 px; portrait shows `#rotate-hint`; desktop has no touch UI and `__game.touch === false`.
+- `./verify.sh ..11` → **GATE PASS (..11)** (no regressions in 01–11). `..12` fails only via the 12-mobile load error.
+- Real bug caught this way: headless Chromium runs **no rAF between consecutive CDP evaluates**, so frame-deferred look deltas read as 0 in the test's immediate assertion. Look is now applied synchronously in the `pointermove` handler.
+
+## Files changed
+
+- **`src/touch.js`** (new) — `#touch-controls` built only in touch mode: `#joystick` (ring + knob, dynamic origin, −1..1 vector), `#look-zone` (right half, 0.005 rad/px, synchronous), thumb-arc buttons `#btn-jump` (press = jump, hold airborne = glide, taps edge-queued 300 ms so fast down+up between frames still jumps), `#btn-mine`, `#btn-place`, `#btn-socket` (lights up near beacon); pointerId-tracked, `touch-action: none`, preventDefault, `env(safe-area-inset-*)`, ≥ 44 px targets.
+- **`src/main.js`** — exposes `__game.touch/.yaw/.pitch`; Play button skips pointer lock in touch mode; joystick feeds the same `applyMovement` as WASD; mobile perf: pixelRatio ≤ 1.5, fog 50/240, particle density 0.5.
+- **`src/hud.js`** — tappable hotbar slots in touch mode; `#rotate-hint` (shown only via CSS for `body.touch` + portrait); short-screen (< 500 px height) HUD shrink.
+- **`src/fx.js`** — optional burst `density` (default unchanged).
+- **`sw.js`** — `src/touch.js` added to PRECACHE, VERSION → 2 (offline boot would otherwise break gate 11).
+- `evidence/*` — telemetry written by the orchestrator's own hooks; committed per contracts 10–11 precedent.
+
+**Not verified:** the official `GATE PASS (12)` line (blocked by the test bug above); visual screenshot review (image viewing unavailable this session — geometry is covered by the layout assertions).

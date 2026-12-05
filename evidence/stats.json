@@ -126,11 +126,22 @@
    "tok_s": 284.1,
    "peak_tok_s": 899.2,
    "acceptance_length": 3.06
+  },
+  {
+   "id": "12",
+   "name": "mobile",
+   "tokens": 56877,
+   "prompt_tokens": 4860214,
+   "seconds": 329,
+   "decode_seconds": 251.8,
+   "tok_s": 225.9,
+   "peak_tok_s": 505.6,
+   "acceptance_length": 2.61
   }
  ],
- "total_tokens": 321631,
- "prompt_tokens": 14865763,
- "wall_seconds": 2788,
- "mean_tok_s": 257.7,
+ "total_tokens": 378508,
+ "prompt_tokens": 19725977,
+ "wall_seconds": 3117,
+ "mean_tok_s": 252.3,
  "peak_tok_s": 922.9
 }

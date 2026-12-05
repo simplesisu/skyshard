@@ -1,0 +1,42 @@
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:31:00] "GET /index.html HTTP/1.1" 200 -
+
+Cannot use({ defaultBrowserType }) in a describe group, because it forces a new worker.
+Make it top-level in the test file or put in the configuration file.
+
+   at 12-mobile.spec.js:14
+
+  12 |
+  13 | test.describe('phone, landscape', () => {
+> 14 |   test.use({ ...devices['Pixel 7 landscape'] });
+     |        ^
+  15 |   test('touch controls: move, look, jump, mine, place, hotbar', async ({ page }) => {
+  16 |     const errors = await boot(page);
+  17 |     await page.locator('#btn-play').tap();
+
+Cannot use({ defaultBrowserType }) in a describe group, because it forces a new worker.
+Make it top-level in the test file or put in the configuration file.
+
+   at 12-mobile.spec.js:14
+
+  12 |
+  13 | test.describe('phone, landscape', () => {
+> 14 |   test.use({ ...devices['Pixel 7 landscape'] });
+     |        ^
+  15 |   test('touch controls: move, look, jump, mine, place, hotbar', async ({ page }) => {
+  16 |     const errors = await boot(page);
+  17 |     await page.locator('#btn-play').tap();
+
+Cannot use({ defaultBrowserType }) in a describe group, because it forces a new worker.
+Make it top-level in the test file or put in the configuration file.
+
+   at 12-mobile.spec.js:76
+
+  74 | });
+  75 | test.describe('phone, portrait', () => {
+> 76 |   test.use({ ...devices['Pixel 7'] });
+     |        ^
+  77 |   test('portrait asks to rotate but stays usable', async ({ page }) => {
+  78 |     await boot(page);
+  79 |     await expect(page.locator('#rotate-hint')).toBeVisible();
+
+GATE FAIL (12)
