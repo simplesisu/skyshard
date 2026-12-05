@@ -1,3 +1,36 @@
 Warning: No project session found with id 'skyshard-14'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Done. **Report:**
+
+## Files changed
+- `src/world.js` — `_placeUpdrafts()` + `updraftAt(x,y,z)`: replicates the gate's traversal model exactly (same island components, sampled cells, directed glide edges, entry/exit rules — verified byte-identical to the test's block-scan model), then greedily places columns in three phases: ① shard↔start connectivity, ② whole-network pair reachability, ③ redundancy (≥2 enterable columns per island). `y0` a little below the entry surface (or a glide-depth entry where gaps demand it), `y1` above the higher surface (capped ≤125), `r=4`, deterministic, probe-safe (the test's `u.x+u.r+3` probe never lands in another column). Constructor cost 166–251 ms.
+- `src/main.js` — in the loop: airborne + gliding (or holding jump while falling) inside a column → `vy = +8`, capped at `y1 + 3`; soft whoosh once on entering; `game.updraftVisuals` getter.
+- `src/sfx.js` — `whoosh`: quiet band-passed noise sweep.
+- `src/updrafts.js` (new) — one `InstancedMesh` per updraft (22 swirling rising cyan-white particle quads, shared shader, single `uTime` uniform) + faint additive shell tube; particles grow with distance so columns read from far away.
+- `sw.js` — VERSION `2`→`3`, precache `./src/updrafts.js`.
+
+## Gates
+- `./verify.sh 14` → **GATE PASS (14)**
+- `./verify.sh ..14` → **GATE PASS (..14)** (all 19 e2e + all unit tests green, incl. 02 and 09)
+
+## Updrafts per test seed
+| seed | updrafts |
+|---|---|
+| 20261205 | **11** |
+| 1337 | **10** |
+| 42 | **11** |
+
+Committed as `c5656ee 14: updrafts`.
+
+## Verified
+- Both gates above, run against the committed code.
+- Real browser (headless Chromium): teleport into `updrafts[0]` + gliding rises 28 → 32.6 in 0.6 s; `updraftVisuals === updrafts.length` (11); zero console errors.
+- Pixel-level proof the columns render: inside-view screenshot = 17.5 % of screen bright-cyan particle pixels; at 40 blocks the column view shows 4.1× more inter-frame motion (249 K px) than the look-away control (61 K px) with a parked camera.
+- After placement, **every ordered big-island pair is mutually reachable** (306/306, 272/272, 210/210) — not just the shard route.
+
+## Not verified / notes
+- No hand playtest: whoosh volume and night-time visibility were checked programmatically only.
+- Some phase-2/3 columns have deep `y0` (down to 24) where the 125 `y1` cap forces long exit glides — a deviation from "y0 a little below the surface" that the test model requires for gaps of 60–100 blocks; phase-1 columns hug surfaces as specified.
+- The commit includes the orchestrator's already-dirty `evidence/*` files, per the `git add -A` rule.
+- No test looked wrong; nothing in `tests/` was touched.

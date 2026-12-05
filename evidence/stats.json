@@ -148,11 +148,22 @@
    "tok_s": 237.5,
    "peak_tok_s": 453.7,
    "acceptance_length": 2.52
+  },
+  {
+   "id": "14",
+   "name": "updrafts",
+   "tokens": 175232,
+   "prompt_tokens": 17263519,
+   "seconds": 947,
+   "decode_seconds": 728.9,
+   "tok_s": 240.4,
+   "peak_tok_s": 1335.0,
+   "acceptance_length": 2.79
   }
  ],
- "total_tokens": 393684,
- "prompt_tokens": 21269786,
- "wall_seconds": 3843,
- "mean_tok_s": 251.7,
- "peak_tok_s": 922.9
+ "total_tokens": 568916,
+ "prompt_tokens": 38533305,
+ "wall_seconds": 4790,
+ "mean_tok_s": 248.1,
+ "peak_tok_s": 1335.0
 }

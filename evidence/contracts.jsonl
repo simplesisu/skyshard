@@ -11,3 +11,4 @@
 {"id": "11", "name": "pwa", "tokens": 30320, "prompt_tokens": 1831447, "seconds": 149, "decode_seconds": 106.7, "tok_s": 284.1, "peak_tok_s": 899.2, "acceptance_length": 3.06}
 {"id": "12", "name": "mobile", "tokens": 56877, "prompt_tokens": 4860214, "seconds": 329, "decode_seconds": 251.8, "tok_s": 225.9, "peak_tok_s": 505.6, "acceptance_length": 2.61}
 {"id": "13", "name": "bugs", "tokens": 15176, "prompt_tokens": 1543809, "seconds": 726, "decode_seconds": 63.9, "tok_s": 237.5, "peak_tok_s": 453.7, "acceptance_length": 2.52}
+{"id": "14", "name": "updrafts", "tokens": 175232, "prompt_tokens": 17263519, "seconds": 947, "decode_seconds": 728.9, "tok_s": 240.4, "peak_tok_s": 1335.0, "acceptance_length": 2.79}

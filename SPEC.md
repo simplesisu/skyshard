@@ -154,3 +154,6 @@ velocity. The stats panel prints `total_tokens` formatted with `toLocaleString('
   5.5:3, every shard island can be reached from the start island and the start island reached back from every shard
   island (see `tests/unit/14-traverse.test.js`). Visual: a translucent swirling particle column per updraft, visible
   from far away; `__game.updraftVisuals` = number of updraft visuals. A soft whoosh sound when entering one.
+- Updraft columns are open sky: no solid block within 1.5 blocks of the column axis anywhere from y0 to y1 + 3, and
+  at most 2 % solid cells in the full radius. Height y1 - y0 <= 64, sized to the gap it bridges
+  (`tests/unit/15-updraft-clear.test.js`). The traversal requirement of gate 14 still holds.
