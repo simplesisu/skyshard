@@ -360,3 +360,16 @@ function updateCompass() {
     });
   }
 }
+
+// --- PWA ---------------------------------------------------------------------
+
+// Register the service worker after the page has loaded, so the first
+// navigation is never blocked by the install. Skipped silently where
+// service workers are unavailable (file://, old browsers, private modes).
+if ('serviceWorker' in navigator) {
+  const registerSW = () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* PWA unavailable: ignore */ });
+  };
+  if (document.readyState === 'complete') registerSW();
+  else window.addEventListener('load', registerSW);
+}
