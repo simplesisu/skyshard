@@ -21,8 +21,14 @@ const WZ_MAX = (WORLD.maxCZ + 1) * CHUNK - 1;
 // Terrain limits: nothing below y = 24 or above y = 110.
 const Y_MIN = 24, Y_MAX = 110;
 
-// Island mask threshold; below this a column has no island.
-const MASK_THR = 0.42;
+// Island mask: cellular (Worley) pattern — one island per cell, so the land
+// breaks into separate islands with gaps to glide across.
+const CELL = 64;                          // Worley cell size (blocks)
+const JITTER = 0.25;                      // feature-point jitter, fraction of CELL
+const R_MIN = 0.35, R_MAX = 0.75;         // island radius, fraction of CELL
+const R_CLAMP = 0.40;                     // radius <= R_CLAMP * nearest-feature distance
+const EDGE_AMP = 3.0;                     // edge roughening amplitude (blocks)
+const THIN_BAND = 3;                      // edge band that gets a SAND top
 // Trees: about 1 in 120 grass columns, never within 6 blocks of spawn.
 const TREE_CHANCE = 1 / 120;
 const TREE_SPAWN_CLEARANCE = 6;
@@ -53,6 +59,13 @@ export class World {
     this.noise = createNoise(seed);
     this.chunks = new Map();      // "cx,cy,cz" -> Uint8Array(CHUNK**3)
     this.dirty = new Set();       // chunk keys changed since last clearDirty()
+    this.cells = new Map();       // "cx,cz" -> Worley cell data (lazy)
+    // Guaranteed start island: a disc at the world centre, radius 14..18.
+    // Its top is flat so the spawn area is always walkable.
+    const hC = this.noise.noise2(-2.71, 6.13) * 0.5 + 0.5;
+    this.centreR = 14 + 4 * hC;
+    const hT = this.noise.noise2(7.77, -4.31) * 0.5 + 0.5;
+    this.centreTop = 58 + Math.round(hT * 22);          // y 58..80
     this._computeLandmarks();
   }
 
@@ -109,31 +122,81 @@ export class World {
 
   // ---- terrain ------------------------------------------------------------
 
+  // Worley feature point for one cell: jittered inside the cell. The noise
+  // inputs step by tens per cell, so neighbouring cells get effectively
+  // independent jitter; the whole pattern is seeded from createNoise(seed).
+  _feat(cx, cz) {
+    const jx = this.noise.noise2(cx * 37.77 + 0.31, cz * 91.17 - 7.71);
+    const jy = this.noise.noise2(cx * 91.17 - 3.13, cz * 37.77 + 5.31);
+    return { x: (cx + 0.5 + jx * JITTER) * CELL, z: (cz + 0.5 + jy * JITTER) * CELL };
+  }
+
+  // Cell data: feature point, island radius and top height. The radius is
+  // capped at R_CLAMP * (distance to the nearest feature): with edge
+  // roughening of at most EDGE_AMP on both sides this guarantees two
+  // islands can never overlap (nearest features are >= 0.5*CELL apart,
+  // 0.8 * 0.5*CELL + 2*EDGE_AMP = 31.6 < 32).
+  _cell(cx, cz) {
+    const key = `${cx},${cz}`;
+    let c = this.cells.get(key);
+    if (c) return c;
+    const f = this._feat(cx, cz);
+    let dmin = Infinity;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      if (!dx && !dz) continue;
+      const g = this._feat(cx + dx, cz + dz);
+      dmin = Math.min(dmin, Math.hypot(f.x - g.x, f.z - g.z));
+    }
+    const h = this.noise.noise2(cx * 53.71 - 17.3, cz * 29.13 + 41.9) * 0.5 + 0.5;
+    const r = Math.min(CELL * (R_MIN + (R_MAX - R_MIN) * h), R_CLAMP * dmin);
+    const ht = this.noise.noise2(cx * 17.37 + 205.1, cz * 23.91 - 87.7) * 0.5 + 0.5;
+    c = { fx: f.x, fz: f.z, r, top: 50 + Math.round(ht * 50) };   // top y 50..100
+    this.cells.set(key, c);
+    return c;
+  }
+
   // Island shape for one column. Returns null (no island) or
   // { top, bottom, thin }. Pure function of (x, z) and the seed -> deterministic.
   _column(x, z) {
-    // Island mask: 2D noise plus a strong bonus near the world centre so the
-    // start island always exists.
-    const base = this.noise.noise2(x / 90, z / 90) * 0.5 + 0.5;   // [0, 1]
-    const dCentre = Math.hypot(x, z);
-    const bonus = Math.max(0, 1 - dCentre / 110);
-    const mask = base * 0.75 + bonus * 0.55;
-    if (mask <= MASK_THR) return null;
+    // The start island wins wherever it reaches, so the spawn area is always
+    // one flat disc (and never merged with a neighbouring island's height).
+    const dC = Math.hypot(x, z);
+    const roughC = this.noise.noise2(x / 11.3 - 5.5, z / 11.3 + 8.8) * 2.5;
+    const edgeC = this.centreR + roughC - dC;      // >0 inside the island
+    if (edgeC > 0) {
+      const top = this.centreTop;
+      const u = Math.min(1, Math.max(0, edgeC / this.centreR));   // 1 centre -> 0 edge
+      const depthMax = Math.min(0.85 * this.centreR, top - Y_MIN);
+      // Low-frequency 3D wobble: the underside reads as smooth rock.
+      const wobble = this.noise.noise3(x / 52, top * 0.02, z / 52) * 4.5;
+      let bottom = Math.round(top - depthMax * u + wobble);
+      if (bottom < Y_MIN) bottom = Y_MIN;
+      if (bottom > top) bottom = top;
+      return { top, bottom, thin: edgeC < THIN_BAND };
+    }
 
-    // Island top height: another 2D octave, y = 55..95.
-    const h = this.noise.noise2(x / 60 + 137.3, z / 60 - 71.9) * 0.5 + 0.5;
-    const top = 55 + Math.round(h * 40);
+    // Cellular mask: nearest Worley feature point (3x3 cells always contain
+    // it — jitter keeps every feature inside its own cell).
+    const ccx = Math.floor(x / CELL), ccz = Math.floor(z / CELL);
+    let d1 = Infinity, cell = null;
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+      const c = this._cell(ccx + dx, ccz + dz);
+      const d = Math.hypot(x - c.fx, z - c.fz);
+      if (d < d1) { d1 = d; cell = c; }
+    }
+    // Roughened edge: the radius wobbles with smooth 2D noise.
+    const rough = this.noise.noise2(x / 13.7 + 61.3, z / 13.7 - 23.9) * EDGE_AMP;
+    const edge = cell.r + rough - d1;              // >0 inside the island
+    if (edge <= 0) return null;
 
-    // Thickness from the mask (tapers to nothing at the island edge -> carrot),
-    // underside wobbled with 3D noise so it looks organic.
-    const depth = Math.min((mask - MASK_THR) * 100, top - Y_MIN);
-    const wobble = this.noise.noise3(x / 26, top * 0.0625, z / 26) * 5;
-    let bottom = Math.round(top - depth + wobble);
+    const top = cell.top;
+    const u = Math.min(1, Math.max(0, edge / cell.r));
+    const depthMax = Math.min(0.85 * cell.r, top - Y_MIN);
+    const wobble = this.noise.noise3(x / 52, top * 0.02, z / 52) * 4.5;
+    let bottom = Math.round(top - depthMax * u + wobble);
     if (bottom < Y_MIN) bottom = Y_MIN;
-
-    // Thin island edges get a SAND top.
-    const thin = (mask - MASK_THR) < 0.08;
-    return { top, bottom, thin };
+    if (bottom > top) bottom = top;
+    return { top, bottom, thin: edge < THIN_BAND };
   }
 
   _isTreeCol(x, z, info) {
