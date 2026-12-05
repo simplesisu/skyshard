@@ -71,6 +71,10 @@ const CSS = `
 #btn-mine   { right: 92px; bottom: 44px; width: 56px; height: 56px; }
 #btn-place  { right: 36px; bottom: 96px; width: 56px; height: 56px; }
 #btn-socket { right: 128px; bottom: 120px; width: 52px; height: 52px; }
+/* The SOCKET label is the longest one; shrink it so it always fits inside
+   the round button (contract 13, B4). The selector needs two IDs to outrank
+   the shared touch-controls button rule. */
+#touch-controls #btn-socket { font-size: 9px; letter-spacing: 0; white-space: nowrap; }
 #btn-socket.ready {
   border-color: #ffc94d;
   box-shadow: 0 0 12px rgba(255, 201, 77, 0.65);

@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 import { World } from './world.js';
-import { AIR, DIRT, STONE, PLANK, SAND, LEAF, SHARD, BLOCKS, isSolid } from './blocks.js';
+import { AIR, DIRT, STONE, PLANK, SAND, LEAF, SHARD, BEACON, BLOCKS, isSolid } from './blocks.js';
 import { PLAYER, step } from './physics.js';
 import { raycast } from './raycast.js';
 import { createScene3D, DAY_SECONDS } from './render.js';
@@ -52,7 +52,10 @@ let lastAutoGlide = false;          // our own glide signal from last frame
 // --- boot ---------------------------------------------------------------------
 
 const view = createScene3D(THREE, world, document.getElementById('app'));
-const input = createInput(view.renderer.domElement);
+// Mouse actions (mine/place/pointer lock) only happen while playing: never
+// while an overlay (#title, #stats, #win) is open (contract 13, B2). The
+// predicate is only invoked from event handlers, long after `hud` exists.
+const input = createInput(view.renderer.domElement, () => !overlayOpen());
 // Mobile performance (contract 12): cap the pixel ratio at 1.5 and pull the
 // fog in so fewer blocks are shaded at phone resolution.
 if (touchMode) {
@@ -92,7 +95,7 @@ initStats(hud.statsEl, () => hud.toggleStats(false));
 // releases the lock on Esc, which fires pointerlockchange below). The stats
 // panel swallows its own Escape first, so it never triggers this.
 document.addEventListener('pointerlockchange', () => {
-  if (!document.pointerLockElement && !hud.titleOpen && !hud.statsOpen) hud.showTitle();
+  if (!document.pointerLockElement && !overlayOpen()) hud.showTitle();
 });
 
 let minedCount = 0, placedCount = 0;
@@ -133,6 +136,9 @@ const game = {
     const hit = raycast(eyePos(), viewDir(), REACH, isSolidAt);
     if (!hit) return null;
     const id = world.getBlock(hit.x, hit.y, hit.z);
+    // The beacon is the win landmark: mining it would make the game
+    // unwinnable, so the pick simply refuses (contract 13, B1).
+    if (id === BEACON) return null;
     world.setBlock(hit.x, hit.y, hit.z, AIR);
     fx.burst(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5, BLOCKS[id].color);
     sfx.play(id === SHARD ? 'shard' : 'mine');
@@ -216,15 +222,23 @@ const highlight = new THREE.LineSegments(
 highlight.visible = false;
 view.scene.add(highlight);
 
-// Click on the canvas requests pointer lock (desktop only); left button mines, right button
-// places (context menu suppressed in input.js); E sockets carried shards;
-// 1-5 select hotbar slots; Esc goes back to the title when not locked.
-view.renderer.domElement.addEventListener('click', () => { if (!touchMode) input.lockPointer(); });
+// True while any overlay covers the game: title, stats panel or win screen.
+function overlayOpen() {
+  return hud.titleOpen || hud.statsOpen || hud.winOpen;
+}
+
+// Click on the canvas requests pointer lock (desktop only, and only while no
+// overlay is open); left button mines, right button places (context menu
+// suppressed in input.js); E sockets carried shards; 1-5 select hotbar slots;
+// Esc goes back to the title when not locked.
+view.renderer.domElement.addEventListener('click', () => {
+  if (!touchMode && !overlayOpen()) input.lockPointer();
+});
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyE') game.socket();
   const m = /^Digit([1-5])$/.exec(e.code);
   if (m) selectSlot(Number(m[1]) - 1);
-  if (e.code === 'Escape' && !input.state.locked && !hud.titleOpen && !hud.statsOpen) hud.showTitle();
+  if (e.code === 'Escape' && !input.state.locked && !overlayOpen()) hud.showTitle();
 });
 
 // --- touch controls (contract 12) -------------------------------------------

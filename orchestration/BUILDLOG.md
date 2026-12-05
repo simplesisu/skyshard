@@ -22,3 +22,8 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
 - 2026-12-05 18:22 operator asked for a full PWA + mobile. Orchestrator wrote gates 11 (manifest, PNG icons, SW offline boot) and 12 (Pixel 7 emulation: joystick, look drag, jump, mine/place buttons, hotbar tap, layout, portrait hint, desktop no touch UI) and contracts 11-12.
 - 2026-12-05 18:31 11 PASS first try. 12: pi's code was right; the gate had an orchestrator bug (devices['Pixel 7'] carries defaultBrowserType, illegal inside describe). pi reported it instead of editing the test, and verified with a stripped copy. Orchestrator fixed the test; gate 12 PASS, full ./verify.sh 26 unit + 14 e2e green. pi also found and fixed a real bug: look delta applied only on the next frame.
 - 2026-12-05 18:32 mobile screen check: evidence/screens/12-mobile-*.png, 0 errors. Static server: user unit skyshard-web.service on 127.0.0.1:5181. tailscale serve :10002 needs sudo (operator).
+- 2026-12-05 18:52 operator asked for a full playtest. Orchestrator playtest with real inputs and a reachability
+  analysis (evidence/playtest/): movement, jump (1.2 blocks), glide (3.0 down / 5.5 forward), mouse mining, respawn,
+  150 mine/place cycles (no heap growth, 60 fps) OK. Defects: B1 beacon mineable (game unwinnable), B2 title-background
+  click locks the pointer behind the title, mobile SOCKET label overflow, D1 no island reachable from the start by
+  gliding (core loop broken). Gates 13 and 14 written; both fail before the fix (checked). Contracts 13-14 started.

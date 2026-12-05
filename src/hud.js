@@ -318,6 +318,10 @@ export function createHUD({ hotbar = [], onPlay, onSelect }) {
     statsEl: stats,
     get titleOpen() { return titleOpen; },
     get statsOpen() { return statsVisible; },
+    // The win screen counts as an open overlay: canvas clicks must not act
+    // (and Esc/pointer-lock release must not yank the title back) while it
+    // is showing (contract 13, B2).
+    get winOpen() { return win.classList.contains('show'); },
     showTitle() { titleOpen = true; title.style.display = ''; },
     hideTitle() { titleOpen = false; title.style.display = 'none'; },
     setFps(v) {

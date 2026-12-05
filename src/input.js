@@ -1,7 +1,13 @@
 // input.js — keyboard and mouse state. The game loop polls it; pointer lock
 // is requested on user gesture. Keyboard works with or without pointer lock.
 
-export function createInput(canvas) {
+// A single mousemove delta larger than this is a Chrome pointer-lock spike
+// (the browser reports a huge jump when the lock engages); drop it (contract 13).
+const MAX_MOUSE_DELTA = 250;
+
+// `isActive` (optional, defaults to true) gates mouse-button capture: while
+// false (an overlay is open) clicks on the canvas never reach the game.
+export function createInput(canvas, isActive = () => true) {
   const state = {
     keys: new Set(),
     locked: false,
@@ -25,10 +31,15 @@ export function createInput(canvas) {
     state.locked = document.pointerLockElement === canvas;
   });
   document.addEventListener('mousemove', (e) => {
-    if (state.locked) { state.dx += e.movementX; state.dy += e.movementY; }
+    if (!state.locked) return;
+    // Drop lock-engagement spikes and any other implausible single-event
+    // delta so the camera is never whipped (contract 13).
+    if (Math.abs(e.movementX) > MAX_MOUSE_DELTA || Math.abs(e.movementY) > MAX_MOUSE_DELTA) return;
+    state.dx += e.movementX; state.dy += e.movementY;
   });
 
   canvas.addEventListener('mousedown', (e) => {
+    if (!isActive()) return;   // overlay open: the click is not a game action
     state.mouseDown[e.button] = true;
     state.clicks.push(e.button);
   });
