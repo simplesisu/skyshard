@@ -11,7 +11,7 @@ docker inspect $L --format '{{json .Args}}' | python3 -m json.tool | red > $E/vl
 docker inspect $L --format '{{range .Config.Env}}{{println .}}{{end}}' | grep -E '^(QWEN4|VLLM|HOSTAR|NCCL|CUDA)' | red > $E/container-env.txt
 docker inspect $L --format '{{range .Mounts}}{{println .Source "->" .Destination}}{{end}}' | red > $E/overlay-mounts.txt
 cat ~/ai/projects/qwen4/logs/$L.last_cmd.txt 2>/dev/null | red > $E/docker-run.txt
-cp ~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/logs/$L.last_cmd.txt $E/docker-run.txt 2>/dev/null && sed -i "s|$HOME|~|g" $E/docker-run.txt
+f=~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090/logs/$L.last_cmd.txt; [ -f $f ] && red < $f > $E/docker-run.txt
 ( cd ~/ai/projects/qwen4/upstream/qwen4-35b-a3b-2x3090 && echo "lulakien/qwen4-35b-a3b-2x3090 $(git rev-parse HEAD) $(git log -1 --format=%cd)" ) > $E/upstream.txt
 for d in ~/models/Qwen4-35B-A3B-W4A16-FP8PLE ~/models/Qwen4-35B-A3B-Dflash2; do
   echo "== $(basename $d)  $(du -sh -L $d | cut -f1)"; ( cd -P $d && sha256sum config.json *.index.json 2>/dev/null; git -C . log -1 --format='hf commit %H' 2>/dev/null; cat .cache/huggingface/download/*.metadata 2>/dev/null | head -2 )
@@ -23,13 +23,20 @@ nvidia-smi topo -m > $E/gpu-topology.txt 2>&1
 cp ~/ai/projects/qwen4/results/SUMMARY.txt $E/bench-summary.txt
 for a in L-agent-20261205-1530 b-512-bf16-20261204-1552; do mkdir -p $E/bench/$a; cp ~/ai/projects/qwen4/results/$a/{ab,think,quality,needle-*}.json $E/bench/$a/ 2>/dev/null; done
 cp ~/ai/projects/qwen4/upstream/bench/{ab_spec.py,needle.py,bench_qwen4.py} ~/ai/projects/qwen4/bench/think.py $E/bench/ 2>/dev/null
-cp ~/ai/projects/qwen4/launch/lula.sh ~/ai/projects/qwen4/launch/lula.env ~/ai/projects/qwen4/lane.sh $E/
+for f in ~/ai/projects/qwen4/launch/lula.sh ~/ai/projects/qwen4/launch/lula.env ~/ai/projects/qwen4/lane.sh; do red < $f > $E/$(basename $f); done
 python3 - <<'PY' > evidence/env/pi-model.json
 import json,os
 m=json.load(open(os.path.expanduser('~/.pi/agent/models.json')))
 p=m.get('providers',m).get('litellm-gateway',{})
-p={k:v for k,v in p.items() if 'key' not in k.lower()}
+import re
+BAD=re.compile(r'key|token|auth|header|secret|password',re.I)
+def clean(o):
+    if isinstance(o,dict): return {k:clean(v) for k,v in o.items() if not BAD.search(k)}
+    if isinstance(o,list): return [clean(v) for v in o]
+    return o
+p=clean(p)
 print(json.dumps(p,indent=1)[:4000])
 PY
+if grep -rqiE 'sk-[a-z0-9]{16}|hf_[a-z0-9]{20}|bearer [a-z0-9._-]{16}|ghp_[a-z0-9]{20}' $E; then echo "CREDENTIAL PATTERN FOUND in $E, aborting"; exit 1; fi
 echo "snapshot $(date -Is)" > $E/SNAPSHOT_TIME
 ls $E

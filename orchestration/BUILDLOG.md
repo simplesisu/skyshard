@@ -11,3 +11,5 @@ Every intervention by the orchestrator (follow-up message, test fix, manual acti
 - 2026-12-05 16:40 setup: spec, rules, 8 gates, 8 contracts, telemetry (commit 9521505). Contract 01 started.
 - 2026-12-05 16:45 env snapshot: tools/snapshot-env.sh -> evidence/env/ (image digest, vLLM args, overlays, weights
   hashes, GPUs, bench results). GPU logger started.
+- 2026-12-05 17:24 contract 01 PASS first try (4,907 tok, 405 tok/s mean). Orchestrator installs Playwright chromium (pi reported the 1.65.2 headless shell missing). Contract 02 started.
+- 2026-12-05 17:25 snapshot-env.sh hardened after automated security review: all copies filtered, recursive key drop in pi-model.json, credential scan aborts the snapshot. Earlier snapshot scanned: no credentials.
