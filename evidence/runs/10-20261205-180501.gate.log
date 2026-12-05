@@ -1,0 +1,143 @@
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /index.html HTTP/1.1" 200 -
+
+
+Running 4 tests using 1 worker
+
+[1/4] tests/e2e/10-feel.spec.js:4:1 › particles, sound, glide feedback
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/blocks.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/stats.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:49] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[2/4] tests/e2e/10-feel.spec.js:25:39 › stats panel fits at 320px
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:53] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[3/4] tests/e2e/10-feel.spec.js:25:39 › stats panel fits at 768px
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/fx.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/noise.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:54] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+[4/4] tests/e2e/10-feel.spec.js:25:39 › stats panel fits at 1440px
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /index.html HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/main.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /vendor/three.module.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/raycast.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/physics.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/world.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/render.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/blocks.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/stats.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/hud.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/input.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/fx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/mesher.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/noise.js HTTP/1.1" 200 -
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /src/sfx.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /vendor/three.core.js HTTP/1.1" 200 -
+
+[WebServer] 127.0.0.1 - - [05/Dec/2026 18:10:55] "GET /evidence/stats.json HTTP/1.1" 200 -
+
+  4 passed (6.8s)
+GATE PASS (10)

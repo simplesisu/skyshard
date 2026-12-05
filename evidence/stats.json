@@ -104,11 +104,22 @@
    "tok_s": 241.7,
    "peak_tok_s": 488.3,
    "acceptance_length": 2.69
+  },
+  {
+   "id": "10",
+   "name": "feel",
+   "tokens": 61831,
+   "prompt_tokens": 3306408,
+   "seconds": 347,
+   "decode_seconds": 260.2,
+   "tok_s": 237.6,
+   "peak_tok_s": 632.8,
+   "acceptance_length": 2.81
   }
  ],
- "total_tokens": 229480,
- "prompt_tokens": 9727908,
- "wall_seconds": 2292,
- "mean_tok_s": 260.4,
+ "total_tokens": 291311,
+ "prompt_tokens": 13034316,
+ "wall_seconds": 2639,
+ "mean_tok_s": 255.2,
  "peak_tok_s": 922.9
 }

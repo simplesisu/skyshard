@@ -1,3 +1,24 @@
 Warning: No project session found with id 'skyshard-10'; creating a new session with that id.
 [CodebaseWiki] Extension loaded — /wiki, /wiki-init, /wiki-ingest, /wiki-lint, /wiki-query, /wiki-reindex, /wiki-sources, wiki_notion_sync, wiki_notion_status
 Warning: Extension package "~/.pi/agent/npm/node_modules/remote-pi/package.json": Host-provided extension packages must be declared in peerDependencies with a "*" range, not dependencies: @earendil-works/pi-coding-agent, @earendil-works/pi-tui, typebox. Installed copies can bypass the extension loader and create duplicate runtime modules.
+Done. The two files showing modified are the orchestrator's live GPU logger appending telemetry post-commit (same as every previous contract) — I leave those alone.
+
+## Report — Contract 10: game feel
+
+**Files changed** (commit `9f8c41a "10: game feel"`):
+- **`src/fx.js`** (new) — mining particle bursts: one `InstancedMesh` pool (384), 8–14 small cubes per burst in the mined block's colour, gravity, shrink+darken fade, life 0.85–1.3 s (< 1.5 s), swap-removed dead particles; live count exposed.
+- **`src/sfx.js`** (new) — WebAudio synthesis, no audio files: mine (noise burst + low thump), place (click), shard (bright arpeggio), socket (rising chord), jump (blip), glide wind (bandpass noise, volume/filter by speed, counted once per episode). `AudioContext` created on first gesture (Play); **every effect is counted even with no context** (headless visibility). All audio errors swallowed.
+- **`src/main.js`** — wires fx/sfx; exposes `__game.camera`, `__game.particles`, `__game.sfx`; FOV eases 75→88 while gliding and back; camera roll from strafe; wind driven by glide speed; highlight pulses; crosshair-cyan on shard aim; `mine()` fires burst+sound synchronously. `applyMovement` now only writes `body.gliding` when its own signal changes, so a test-forced `gliding = true` isn't clobbered each frame (the old unconditional write would have made the FOV test impossible).
+- **`src/render.js`** — camera added to scene; two thin translucent wing quads as camera children, parked at the live screen edges from FOV/aspect; `setCamera(body, yaw, pitch, roll)`.
+- **`src/hud.js`** — `#crosshair.shard` cyan styling + `setShardAim()`; `#stats` reworked to a centred panel: `max-height: calc(100vh - 32px)`, `overflow-y: auto`, `width: min(900px, calc(100vw - 24px))`; title-screen text clamped so nothing overflows at 320 px.
+- **`src/stats.js`** — `.stats-inner` reduced to padding (panel chrome moved to `#stats`); table wrapped in an `overflow-x: auto` div.
+
+**Gate results:**
+- `./verify.sh 10` → `GATE PASS (10)` (4 passed)
+- `./verify.sh ..10` → `GATE PASS (..10)` (units + 8 e2e passed)
+
+**Verified beyond the gate** (scratch Playwright run, /tmp, not committed — 25/25 pass): AudioContext created exactly on the Play click and `running`; no context before any gesture; FOV 75 → 87.7 gliding → back to 75.01 after; both wings visible at ±1.48 screen-edge positions while gliding, hidden after; roll +0.034 strafing, eases to 0; crosshair cyan on shard aim and off when looking away; shard mine = 1 sfx + 8–14 particles expiring within 1.6 s; place/jump/socket each count 1; wind counts once per episode, not per frame; 320 px: `scrollWidth` 320 = viewport with stats open and closed, panel fits vertically (top 15, bottom 625 of 640), `overflow-y: auto`, table wrapper scrolls x; zero page/console errors throughout.
+
+**Not verified:** audible sound output (headless has no audio device — I verified context state, node graphs build without error, and counting, but not actual waveform); the visual look of particle colours/wing quads beyond presence, position and opacity (no screenshot eyeball in this environment).
+
+**Test observations:** none of the tests look wrong. Two scratch-check failures I hit were my own harness bugs (placing into the player's own cell — correctly refused by design — and `keyboard.press('Space')` faster than one frame), not game bugs.
